@@ -1,3 +1,4 @@
+import os from "node:os";
 import path from "node:path";
 import type { Pool, PoolClient } from "pg";
 import { SCHEMA_SQL } from "./schema";
@@ -28,6 +29,8 @@ async function getPool(): Promise<Pool> {
     globalState.__kinetixPool = new Pool({
       connectionString: url,
       max: 5,
+      idleTimeoutMillis: 10000,
+      connectionTimeoutMillis: 10000,
       ssl:
         !isLocalHost && !hasExplicitDisable
           ? { rejectUnauthorized: false }
@@ -41,11 +44,13 @@ async function getPglite(): Promise<PGliteInstance> {
   if (!globalState.__kinetixPglitePromise) {
     globalState.__kinetixPglitePromise = (async () => {
       const { PGlite } = await import("@electric-sql/pglite");
+      const defaultDataDir = process.env.VERCEL
+        ? path.join(os.tmpdir(), "kinetix-pgdata")
+        : path.join(process.cwd(), ".pgdata");
       const dbPath =
         process.env.KINETIX_DB_PATH === ":memory:"
           ? undefined
-          : process.env.KINETIX_DB_PATH ||
-            path.join(process.cwd(), ".pgdata");
+          : process.env.KINETIX_DB_PATH || defaultDataDir;
       const instance = dbPath ? new PGlite(dbPath) : new PGlite();
       await instance.waitReady;
       return instance;
@@ -101,8 +106,10 @@ export async function ensureDatabaseReady(): Promise<void> {
         const pool = await getPool();
         const client = await pool.connect();
         try {
-          await client.query(SCHEMA_SQL);
           await client.query("BEGIN");
+          // Serialize schema + seed across concurrent serverless cold starts
+          await client.query("SELECT pg_advisory_xact_lock(20260412)");
+          await client.query(SCHEMA_SQL);
           await seedDatabase(makePgClientExecutor(client));
           await client.query("COMMIT");
         } catch (err) {

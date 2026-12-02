@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
       couponCode: cupon,
     });
     const res = NextResponse.json(summary);
-    return attachCartCookieIfNeeded(res, newGuestSid);
+    return attachCartCookieIfNeeded(res, newGuestSid, req);
   } catch (err) {
     console.error("GET /api/carrito error:", err);
     return jsonError("Error obteniendo el carrito.", 500);
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
       couponCode: cupon,
     });
     const res = NextResponse.json(summary);
-    return attachCartCookieIfNeeded(res, newGuestSid);
+    return attachCartCookieIfNeeded(res, newGuestSid, req);
   } catch (err) {
     console.error("POST /api/carrito error:", err);
     return jsonError("No se pudo agregar el producto al carrito.", 500);
@@ -131,7 +131,7 @@ export async function PATCH(req: NextRequest) {
       couponCode: cupon,
     });
     const res = NextResponse.json(summary);
-    return attachCartCookieIfNeeded(res, newGuestSid);
+    return attachCartCookieIfNeeded(res, newGuestSid, req);
   } catch (err) {
     console.error("PATCH /api/carrito error:", err);
     return jsonError("Error actualizando carrito.", 500);
@@ -161,7 +161,7 @@ export async function DELETE(req: NextRequest) {
       couponCode: cupon,
     });
     const res = NextResponse.json(summary);
-    return attachCartCookieIfNeeded(res, newGuestSid);
+    return attachCartCookieIfNeeded(res, newGuestSid, req);
   } catch (err) {
     console.error("DELETE /api/carrito error:", err);
     return jsonError("Error eliminando del carrito.", 500);

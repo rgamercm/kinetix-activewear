@@ -7,7 +7,7 @@ import {
   signSessionToken,
 } from "@/lib/auth";
 import { mergeGuestCartIntoUser } from "@/lib/domain";
-import { jsonError } from "@/lib/api-helpers";
+import { buildCookieOptions, jsonError } from "@/lib/api-helpers";
 
 export async function POST(req: NextRequest) {
   try {
@@ -67,12 +67,11 @@ export async function POST(req: NextRequest) {
       { ok: true, user: { ...created, vip: null } },
       { status: 201 }
     );
-    res.cookies.set(AUTH_COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 7,
-    });
+    res.cookies.set(
+      AUTH_COOKIE_NAME,
+      token,
+      buildCookieOptions(req, 60 * 60 * 24 * 7)
+    );
     return res;
   } catch (err) {
     console.error("POST /api/auth/register error:", err);

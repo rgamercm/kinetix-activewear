@@ -10,7 +10,7 @@ import {
   getActiveVipSubscription,
   mergeGuestCartIntoUser,
 } from "@/lib/domain";
-import { jsonError } from "@/lib/api-helpers";
+import { buildCookieOptions, jsonError } from "@/lib/api-helpers";
 
 export async function POST(req: NextRequest) {
   try {
@@ -60,12 +60,11 @@ export async function POST(req: NextRequest) {
         vip,
       },
     });
-    res.cookies.set(AUTH_COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 7,
-    });
+    res.cookies.set(
+      AUTH_COOKIE_NAME,
+      token,
+      buildCookieOptions(req, 60 * 60 * 24 * 7)
+    );
     return res;
   } catch (err) {
     console.error("POST /api/auth/login error:", err);

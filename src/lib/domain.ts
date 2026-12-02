@@ -274,7 +274,7 @@ export async function getProductBySlug(slug: string): Promise<{
     usuario_nombre: string;
     calificacion: number;
     comentario: string;
-    creado_en: string;
+    creado_en: string | Date;
   }>(
     `SELECT r.id, u.nombre AS usuario_nombre, r.calificacion, r.comentario, r.creado_en
      FROM resenas r
@@ -291,7 +291,10 @@ export async function getProductBySlug(slug: string): Promise<{
       usuarioNombre: r.usuario_nombre,
       calificacion: Number(r.calificacion),
       comentario: r.comentario,
-      creadoEn: r.creado_en,
+      creadoEn:
+        typeof r.creado_en === "string"
+          ? r.creado_en
+          : new Date(r.creado_en).toISOString(),
     })),
   };
 }

@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import {
   CART_COOKIE_NAME,
   createGuestCartToken,
@@ -7,6 +7,19 @@ import {
   type SessionPayload,
 } from "./auth";
 import { getOrCreateCartId } from "./domain";
+
+export function buildCookieOptions(req: NextRequest | undefined, maxAge: number) {
+  const forwardedProto = req?.headers.get("x-forwarded-proto");
+  const isHttps =
+    forwardedProto === "https" || req?.nextUrl.protocol === "https:";
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: Boolean(isHttps),
+    path: "/",
+    maxAge,
+  };
+}
 
 export function jsonError(message: string, status = 400) {
   return NextResponse.json({ error: message }, { status });
@@ -57,15 +70,15 @@ export async function resolveCartIdentity(): Promise<{
 
 export function attachCartCookieIfNeeded(
   response: NextResponse,
-  newGuestSid: string | null
+  newGuestSid: string | null,
+  req?: NextRequest
 ) {
   if (newGuestSid) {
-    response.cookies.set(CART_COOKIE_NAME, newGuestSid, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 30,
-    });
+    response.cookies.set(
+      CART_COOKIE_NAME,
+      newGuestSid,
+      buildCookieOptions(req, 60 * 60 * 24 * 30)
+    );
   }
   return response;
 }
