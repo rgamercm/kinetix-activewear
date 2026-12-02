@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </radialGradient>
+    <linearGradient id="jacket" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="55%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="22" stdDeviation="20" flood-color="#0F172A" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="690" rx="215" ry="24" fill="#94A3B8" opacity="0.34"/>
+  <g filter="url(#shadow)">
+    <!-- Stand Collar & Hood Edge -->
+    <path d="M332 105 L468 105 L484 164 C432 178 368 178 316 164 Z" fill="#1E293B"/>
+    <!-- Main Torso + Raglan Sleeves -->
+    <path d="M316 164 L205 212 L145 535 L205 552 L254 328 L250 638 C340 656 460 656 550 638 L546 328 L595 552 L655 535 L595 212 L484 164 C432 178 368 178 316 164 Z" fill="url(#jacket)"/>
+    <!-- Chest Reflective Accent Panel -->
+    <path d="M242 292 L558 292" stroke="#BEF264" stroke-width="3.5"/>
+    <path d="M245 304 L555 304" stroke="#94A3B8" stroke-width="2" opacity="0.7"/>
+    <!-- Center Waterproof Zipper -->
+    <rect x="396" y="168" width="8" height="482" rx="3" fill="#0F172A"/>
+    <rect x="394" y="182" width="12" height="22" rx="3" fill="#BEF264"/>
+    <!-- Side Zip Pockets -->
+    <path d="M278 442 L272 536" stroke="#BEF264" stroke-width="3" stroke-linecap="round"/>
+    <path d="M522 442 L528 536" stroke="#BEF264" stroke-width="3" stroke-linecap="round"/>
+    <!-- Cuffs -->
+    <path d="M145 520 L205 538 L201 558 L141 540 Z" fill="#0F172A"/>
+    <path d="M655 520 L595 538 L599 558 L659 540 Z" fill="#0F172A"/>
+    <!-- Reflective Logo -->
+    <path d="M466 232 L482 232 L475 245 L487 245 L466 263 L472 248 L461 248 Z" fill="#E2E8F0"/>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </radialGradient>
+    <linearGradient id="topBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="22" stdDeviation="20" flood-color="#0F172A" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="610" rx="190" ry="22" fill="#94A3B8" opacity="0.32"/>
+  <g filter="url(#shadow)">
+    <!-- Straps & Neckline -->
+    <path d="M270 165 L320 165 C334 250 362 292 400 292 C438 292 466 250 480 165 L530 165 C525 275 552 340 582 390 L570 488 C460 510 340 510 230 488 L218 390 C248 340 275 275 270 165 Z" fill="url(#topBody)"/>
+    <!-- Support Contour Seams -->
+    <path d="M242 402 C295 432 355 436 400 418 C445 436 505 432 558 402" stroke="#334155" stroke-width="2.5"/>
+    <path d="M276 210 C295 310 340 355 400 355 C460 355 505 310 524 210" stroke="#A3E635" stroke-width="2" opacity="0.65"/>
+    <!-- Elastic Bottom Band -->
+    <path d="M228 485 C340 508 460 508 572 485 L576 540 C460 562 340 562 224 540 Z" fill="#18181B"/>
+    <path d="M226 492 C340 514 460 514 574 492" stroke="#BEF264" stroke-width="4"/>
+    <!-- Emblem -->
+    <path d="M394 514 L407 514 L401 524 L411 524 L393 538 L398 527 L389 527 Z" fill="#BEF264"/>
+  </g>
+</svg>

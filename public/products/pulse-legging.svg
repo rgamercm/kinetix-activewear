@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </radialGradient>
+    <linearGradient id="fabric" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#273244"/>
+      <stop offset="50%" stop-color="#1A2230"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="highlight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#334155" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#475569" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#334155" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="22" stdDeviation="20" flood-color="#0F172A" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="705" rx="185" ry="24" fill="#94A3B8" opacity="0.35"/>
+  <g filter="url(#shadow)">
+    <!-- Waistband -->
+    <path d="M276 112 C340 124 460 124 524 112 L532 182 C460 194 340 194 268 182 Z" fill="#111827"/>
+    <path d="M274 128 C340 139 460 139 526 128" stroke="#A3E635" stroke-width="2.5" stroke-dasharray="4 3" opacity="0.85"/>
+    <!-- Left & Right Legs -->
+    <path d="M268 182 C254 260 250 350 264 470 L282 674 C298 682 325 682 338 674 L378 345 C390 322 410 322 422 345 L462 674 C475 682 502 682 518 674 L536 470 C550 350 546 260 532 182 C460 194 340 194 268 182 Z" fill="url(#fabric)"/>
+    <!-- Side Compression Contour Lines -->
+    <path d="M276 196 C268 290 272 390 292 666" stroke="#A3E635" stroke-width="2" opacity="0.6"/>
+    <path d="M524 196 C532 290 528 390 508 666" stroke="#A3E635" stroke-width="2" opacity="0.6"/>
+    <!-- Thigh Mesh Panel & Pocket Seam -->
+    <path d="M268 242 C264 295 266 340 274 378 L298 370 C292 330 290 286 294 242 Z" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <path d="M532 242 C536 295 534 340 526 378 L502 370 C508 330 510 286 506 242 Z" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <!-- Subtle Thigh Modeling Highlights -->
+    <ellipse cx="322" cy="360" rx="22" ry="120" fill="url(#highlight)" opacity="0.45"/>
+    <ellipse cx="478" cy="360" rx="22" ry="120" fill="url(#highlight)" opacity="0.45"/>
+    <!-- Minimalist Kinetix Mark -->
+    <path d="M475 215 L488 215 L481 229 L492 229 L474 245 L479 231 L470 231 Z" fill="#BEF264"/>
+  </g>
+</svg>
