@@ -1,75 +1,115 @@
 # ⚡ Kinetix Activewear — E-Commerce Full-Stack & Club VIP (Scrum)
 
-> **Asignatura:** Sistemas de Información (2026-2 C) — 8vo Semestre de Ingeniería de Sistemas  
-> **Evaluación:** II Corte (20%) — *Metodología Scrum Vs Waterfall*  
+> **Institución:** Instituto Universitario Politécnico "Santiago Mariño" (IUPSM) — Extensión Valencia  
+> **Escuela:** Ingeniería de Sistemas (47) · **Asignatura:** Sistemas de Información (2026-2 C)  
+> **Evaluación:** II Corte (20%) — *Metodología Scrum vs. Waterfall*  
 > **Docente:** Ing. Noris Yoraima Mora Colmenares, MSc  
-> **Autor / Product Owner:** Roger García ([@rgamercm](https://github.com/rgamercm))  
-> **Metodología Aplicada:** **Scrum (Ágil)**  
+> **Autor / Product Owner:** Roger García — C.I. V-31.312.400 ([@rgamercm](https://github.com/rgamercm))  
+> **Aplicación en Vivo (Producción):** **https://kinetix-activewear.vercel.app**  
+> **Apartado Académico Integrado:** **https://kinetix-activewear.vercel.app/ingenieria**
 
 ---
 
-## 📋 Descripción del Proyecto
+## 🌐 Enlaces Oficiales del Proyecto
 
-**Kinetix Activewear** es una plataforma de comercio electrónico deportivo con modelo híbrido **Venta Directa (D2C) + Suscripción VIP ("Club Kinetix")**, diseñada y construida iterativamente en 3 Sprints bajo el marco **Scrum**:
-
-- **Catálogo Técnico Filtrable:** Búsqueda en vivo, filtros por categoría, género y talla, matriz de variantes (`talla` + `color` + `sku`) con stock real y reseñas verificadas.
-- **Club Kinetix VIP:** Membresía mensual (`$14.99`) o trimestral (`$39.99`) que aplica automáticamente **15% de descuento** y **envío gratis** en el carrito y checkout.
-- **Pasarela de Pagos Multi-método:** Validación server-side para **Tarjeta** (algoritmo de Luhn + expiración + CVV), **Pago Móvil** (conversión referencial a Bs.), **Transferencia** y **Cripto USDT**, con generación de comprobante imprimible (`KX-YYYY-XXXXXX`).
-- **Base de Datos PostgreSQL (13 Tablas en 3FN):** Transacciones ACID para reservar y descontar stock sin sobreventa.
-- **Panel Administrativo CRUD:** Gestión de productos, variantes SKU, actualización de pedidos/pagos, KPIs y alertas de stock bajo.
-- **Sección Discreta "Ingeniería del Proyecto" (`/ingenieria`):** Prompt Oficial, estudio de viabilidad (6 dimensiones), comparativa **Scrum vs. Waterfall**, Backlog de Sprints, **DER interactivo SVG** y **Diccionario de Datos**.
+| Recurso | URL |
+|---|---|
+| **Tienda E-Commerce en Producción** | https://kinetix-activewear.vercel.app |
+| **Sección "Ingeniería del Proyecto"** | https://kinetix-activewear.vercel.app/ingenieria |
+| **Healthcheck PostgreSQL en Vivo** | https://kinetix-activewear.vercel.app/api/health |
+| **Repositorio GitHub** | https://github.com/rgamercm/kinetix-activewear |
 
 ---
 
-## 🔑 Cuentas Demo Precargadas
+## 📋 1. Contexto Académico y Prompt Oficial Completado
+
+De acuerdo con la guía oficial de la evaluación (*Metodología Scrum Vs Waterfall*), el prompt de Product Manager quedó definido así:
+
+- **Nombre del Negocio / Idea:** **Kinetix Activewear**
+- **¿Qué vendemos?:** Ropa deportiva técnica (camisetas dry-fit, leggings compresivos, shorts híbridos, hoodies térmicos, tops deportivos) y accesorios fitness con matriz real de tallas, colores y stock por SKU.
+- **Público Objetivo:** Jóvenes y adultos activos de **18 a 35 años** (estudiantes universitarios, atletas amateur, entusiastas del gimnasio, *running* y entrenamiento funcional).
+- **Modelo de Negocio:** Híbrido **Venta Directa (D2C / B2C) + Suscripción VIP ("Club Kinetix")** (membresía mensual `$14.99` o trimestral `$39.99` que aplica **15% de descuento permanente** y **envío prioritario gratuito**).
+- **Metodología Seleccionada:** **Scrum (Ágil)**.
+
+---
+
+## 🔄 2. Metodologías de Desarrollo: Deducción Scrum vs. Waterfall
+
+### ¿Por qué el título dice *Ágil vs. Waterfall* y la imagen *Scrum vs. Waterfall*?
+El paradigma **Ágil** engloba marcos de trabajo iterativos (Scrum, Kanban, XP), siendo **Scrum** el marco ágil más adoptado para entregar valor en ciclos cortos llamados **Sprints** (*Plan → Design → Develop → Test → Deploy → Review → Release*). En contraste, **Waterfall (Cascada)** representa el paradigma **Tradicional / Estructurado**, lineal y rígido (*Requirement Analysis → Design → Develop → Testing → Maintenance*), que no produce una versión usable hasta el final del ciclo y vuelve muy costoso (10x–100x según Fernando Berzal) modificar requisitos tardíos.
+
+### Cuadro Comparativo y Justificación
+
+| Criterio | **Scrum (Ágil) — Aplicado** | **Waterfall (Cascada)** |
+|---|---|---|
+| **Flujo de trabajo** | Iterativo e incremental en **3 Sprints** | Lineal por fases cerradas secuenciales |
+| **Requisitos** | Product Backlog priorizable (`HU-01`–`HU-09`) | Congelados desde el inicio en ERS estático |
+| **Primera entrega usable** | Temprana (al cerrar Sprint 1 ya existe catálogo y BD) | Tardía (hasta culminar pruebas globales) |
+| **Mitigación de riesgos** | Validación temprana de PostgreSQL, carrito y checkout | Riesgos de integración aparecen al final |
+| **¿Cuándo usar cada una?** | E-commerce, apps web/móviles, UX evolutiva y pasarelas | Software aeroespacial, médico o bancario contractual rígido |
+
+### Roles Scrum Aplicados
+- **Product Owner:** Roger García (`@rgamercm`) — visión del producto, priorización del Backlog y validación funcional.
+- **Scrum Master:** Liderazgo metodológico — garantía del flujo incremental por Sprints y eliminación de bloqueos técnicos.
+- **Development Team:** Construcción Full-Stack (Next.js App Router, API REST, PostgreSQL 3FN, QA E2E y Despliegue Cloud).
+
+---
+
+## 🛠️ 3. ¿Cómo se Hizo Todo? (Fases de Construcción y Sprints)
+
+1. **Fase 1 — Ideación, Prompt PM y Comparativa Metodológica:** Selección del modelo híbrido *Kinetix Activewear*, redacción del Prompt Oficial y justificación formal de **Scrum** frente a **Waterfall**.
+2. **Fase 2 — Estudio de Viabilidad (6 Dimensiones) y Diseño 3FN:** Validación Técnica, Económica (`$0 USD` en stack gratuito), Mercado, Legal (pasarela simulada sin guardar CVV, `scrypt` + JWT `HttpOnly`), Operativa y Temporal. Diseño del **DER con 13 tablas normalizadas en 3FN** y especificación `RF-01`–`RF-12` / `RNF-01`–`RNF-05`.
+3. **Sprint 1 — Storefront, Catálogo Filtrable y Ficha SKU (`HU-01`, `HU-02`):** Catálogo público `/` con búsqueda en vivo, filtros combinados (categoría, género, talla, orden), conmutador `USD / Bs.`, assets locales en `public/products/` y ficha `/producto/[slug]` con disponibilidad real por variante y reseñas.
+4. **Sprint 2 — Identidad, Carrito BD, Club VIP y Pasarela Multi-método (`HU-03`–`HU-06`):** Registro/login JWT en cookies `HttpOnly` con fusión automática de carrito invitado; suscripción **Club Kinetix VIP** (`-15%` + envío gratis); motor de cupones; y checkout ACID con 4 métodos de pago (**Tarjeta** validada con **Luhn**, **Pago Móvil** en `VES`, **Transferencia** y **USDT**).
+5. **Sprint 3 — Perfil, Comprobantes, Panel Admin e Ingeniería (`HU-07`–`HU-09`):** Libreta de direcciones e historial `/perfil`, recibo imprimible `/pedidos/[id]`, Panel Admin `/admin` (KPIs, ventas por categoría, alertas de stock ≤ 10, CRUD de productos/SKU y gestión de órdenes) y apartado discreto `/ingenieria`.
+6. **Fase Final — QA Automatizado, Navegador Real y Despliegue Cloud ($0 USD):** Endurecimiento serverless (`pg_advisory_xact_lock` para cold-starts concurrentes, cookies `Secure` en HTTPS), batería completa de pruebas y publicación conectando **GitHub** + **Neon PostgreSQL (`us-east-1` pooled)** + **Vercel**.
+
+---
+
+## 🎓 4. Guía Rápida para Evaluación Docente (PGA Semanas 9 y 11)
+
+| Lo que evalúa el PGA | Dónde verificarlo |
+|---|---|
+| **Cascada vs. Scrum y cuándo usar cada uno (Sem. 9)** | `/ingenieria` → pestaña **Scrum vs. Waterfall** |
+| **Estudio de Viabilidad de 6 Dimensiones (Clase #2)** | `/ingenieria` → pestaña **Prompt, Propuesta & Viabilidad** |
+| **Especificación RF-01..12 / RNF-01..05 (Sem. 11)** | `/ingenieria` → pestaña **Requerimientos (RF & RNF)** |
+| **DER 3FN y Diccionario de 13 Tablas (Sem. 11)** | `/ingenieria` → pestaña **DER 3FN & Diccionario** (SVG interactivo) |
+| **Cómo se construyó paso a paso y Backlog Scrum** | `/ingenieria` → pestaña **Cómo se Hizo & Sprints** |
+| **E-Commerce + Pasarela + CRUD en la nube** | Tienda `/`, `/vip`, `/checkout`, `/admin` y `/api/health` |
+
+### 🔑 Cuentas Demo (también disponibles con 1 clic en `/auth`)
 
 | Rol | Correo | Contraseña | Beneficio |
 |---|---|---|---|
-| **Cliente VIP** | `cliente@kinetix.fit` | `Kinetix2026!` | Club Kinetix VIP activo (15% OFF + envío gratis), direcciones y pedido demo |
-| **Administrador** | `admin@kinetix.fit` | `AdminKinetix2026!` | Acceso completo a `/admin` (KPIs, órdenes, CRUD inventario) |
+| **Cliente VIP** | `cliente@kinetix.fit` | `Kinetix2026!` | Club Kinetix VIP activo (`15% OFF` + envío gratis), direcciones y pedido `KX-2026-DEMO01` |
+| **Administrador** | `admin@kinetix.fit` | `AdminKinetix2026!` | Acceso a `/admin` (KPIs reales, gestión de órdenes y CRUD de inventario) |
 
-Cupones activos: `KINETIX10` (-10%, mín. $25), `FIT20` (-20%, mín. $80), `BIENVENIDO5` (-$5, mín. $30).
+- **Cupones activos:** `KINETIX10` (`-10%`, mín. `$25`), `FIT20` (`-20%`, mín. `$80`), `BIENVENIDO5` (`-$5`, mín. `$30`).
+- **Tarjeta de prueba válida (Luhn):** botón *"Rellenar tarjeta prueba"* en `/checkout`.
 
 ---
 
-## 💻 Ejecución Local (Cero Configuración)
+## 🏗️ 5. Arquitectura y Base de Datos PostgreSQL (13 Tablas en 3FN)
+
+1. **Capa de Presentación:** Next.js 16 App Router (React 19 + Tailwind CSS v4).
+2. **Capa de Lógica de Negocio / API REST:** Route Handlers (`/api/productos`, `/api/carrito`, `/api/checkout`, `/api/suscripcion`, `/api/pedidos`, `/api/admin/resumen`, `/api/resenas`, `/api/auth/*`, `/api/health`).
+3. **Capa de Acceso a Datos Dual (`src/lib/db.ts`):**
+   - **Producción (Nube):** `pg` conectado a **Neon PostgreSQL** (`DATABASE_URL` con pooling y `sslmode=require`).
+   - **Local sin Docker:** `@electric-sql/pglite` embebido en `.pgdata/` con autoinicialización de las 13 tablas (`usuarios`, `direcciones`, `categorias`, `productos`, `variantes_sku`, `suscripciones_vip`, `cupones`, `carritos`, `carrito_items`, `pedidos`, `pedido_items`, `pagos`, `resenas`).
+
+---
+
+## 🧪 6. Ejecución Local y Pruebas Verificadas
 
 ```bash
 npm install
 npm run dev
 ```
 
-En local, si `DATABASE_URL` no está definida, la app levanta automáticamente **PostgreSQL local vía PGlite** en `.pgdata/`, crea las 13 tablas y carga los datos iniciales.
-
-### Pruebas y Build
-
-```bash
-npm test
-npm run lint
-npm run build
-```
-
----
-
-## 🌐 Despliegue Gratuito en Producción (URL Mundial en 3 Minutos)
-
-### 1. Base de Datos PostgreSQL Gratuita (**Neon.tech** o **Supabase.com**)
-1. Crea un proyecto gratuito en [neon.tech](https://neon.tech) (no pide tarjeta).
-2. Copia el **Connection String** (`postgresql://...?sslmode=require`).
-
-### 2. Subir Código a GitHub (`@rgamercm`)
-```bash
-git add .
-git commit -m "feat: Kinetix Activewear Full-Stack Scrum + PostgreSQL"
-git branch -M main
-git remote add origin https://github.com/rgamercm/kinetix-activewear.git
-git push -u origin main
-```
-
-### 3. Publicar Gratis en **Vercel**
-1. Entra a [vercel.com](https://vercel.com) con tu cuenta de GitHub `@rgamercm`.
-2. Haz clic en **Add New Project** → selecciona `kinetix-activewear`.
-3. En **Environment Variables**, agrega:
-   - `DATABASE_URL` = *(tu cadena de Neon o Supabase)*
-   - `JWT_SECRET` = *(cualquier frase secreta larga)*
-4. Haz clic en **Deploy**. ¡La app inicializará automáticamente las 13 tablas PostgreSQL en la nube y te dará una URL global `https://kinetix-activewear.vercel.app`!
+### Batería de Calidad Ejecutada
+- `npx tsc --noEmit` → Tipado estricto TypeScript (`0` errores).
+- `npm run lint` → ESLint + Next.js (`0` errores).
+- `npm test` → Pruebas unitarias (`pricing`, `Luhn`, `scrypt/JWT`) e inicialización de 13 tablas PostgreSQL (`5/5` aprobadas).
+- `npm run build` → Build de producción Next.js 16 Turbopack.
+- `node scripts/qa-full-suite.mjs` → Suite HTTP/BD de **12 bloques E2E** (SSR, filtros, SQLi, fusión de carrito, cupones, VIP alta/baja, validaciones negativas de pago, checkout por los 4 métodos con descuento real de stock, RBAC `401`/`403` y CRUD Admin).
+- **Verificación en producción (`https://kinetix-activewear.vercel.app`):** `/api/health` confirma `"PostgreSQL Cloud (pg / Neon-Supabase)"`, navegador real (`1280x800` y `390x844`) con `0` errores de consola ni HTTP `4xx`/`5xx`.

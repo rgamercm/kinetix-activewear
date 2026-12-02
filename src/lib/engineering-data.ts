@@ -15,44 +15,251 @@ export interface TableDef {
   columns: TableColumnDef[];
 }
 
-export const OFFICIAL_PROMPT = `Actúa como un Product Manager experto en aplicaciones móviles y comercio electrónico. Quiero que diseñes la estructura y los requisitos para mi nueva aplicación de e-commerce. Aquí tienes los detalles de mi negocio: Nombre de mi negocio / Idea: Kinetix Activewear — ¿Qué vendemos?: Ropa deportiva técnica (camisetas dry-fit, leggings compresivos, shorts híbridos, hoodies térmicos, tops deportivos) y accesorios fitness — Público objetivo: Jóvenes y adultos activos de 18 a 35 años (estudiantes, entusiastas del gym, running y entrenamiento funcional) — Modelo de negocio: Híbrido Venta Directa (D2C) + Suscripción VIP ("Club Kinetix" con 15% OFF permanente y envío gratis). Con esta información, por favor genera una propuesta detallada que incluya el pago. Base de Datos / Funcionalidades clave: Catálogo filtrable, Variantes SKU por talla/color, Carrito persistente, Pasarela de Pagos multi-método (Tarjeta, Pago Móvil, Transferencia, USDT), Suscripción VIP, Perfil de Usuario, Seguimiento de Pedidos, Reseñas y Panel Admin. Aplicando la metodología Scrum.`;
+export const OFFICIAL_PROMPT = `Actúa como un Product Manager experto en aplicaciones móviles y comercio electrónico. Quiero que diseñes la estructura y los requisitos para mi nueva aplicación de e-commerce. Aquí tienes los detalles de mi negocio: Nombre de mi negocio / Idea: Kinetix Activewear — ¿Qué vendemos?: Ropa deportiva técnica (camisetas dry-fit, leggings compresivos, shorts híbridos, hoodies térmicos, tops deportivos) y accesorios fitness (guantes, termos inteligentes, bandas de resistencia y bolsos deportivos) — Público objetivo: Jóvenes y adultos activos de 18 a 35 años (estudiantes universitarios, atletas amateur, entusiastas del gym, running y entrenamiento funcional) — Modelo de negocio: Híbrido Venta Directa (D2C / B2C) + Suscripción VIP ("Club Kinetix" con 15% OFF permanente y envío prioritario gratis). Con esta información, por favor genera una propuesta detallada que incluya el pago. Base de Datos / Funcionalidades clave: Catálogo filtrable, Variantes SKU por talla/color, Carrito persistente, Pasarela de Pagos multi-método (Tarjeta Luhn, Pago Móvil Bs., Transferencia, USDT), Suscripción VIP, Perfil de Usuario con direcciones e historial, Reseñas verificadas y Panel Admin CRUD. Aplicando la metodología Scrum.`;
+
+export const METHODOLOGY_DEEP_DIVE = {
+  deductionTitle:
+    'Deducción de la Guía: ¿Por qué el título dice "Ágil vs. Waterfall" y la imagen "Scrum vs. Waterfall"?',
+  deductionBody:
+    "El paradigma Ágil agrupa varios marcos de trabajo iterativos (Scrum, Kanban, XP), mientras que Scrum es el framework concreto más utilizado en la industria para ejecutar proyectos Ágiles mediante Sprints cortos (1–4 semanas). En oposición, Waterfall (Cascada) representa el paradigma Tradicional/Estructurado secuencial. Seleccionar Scrum cumple directamente con el enfoque Ágil aplicado a la construcción incremental del e-commerce.",
+  whyScrumForKinetix: [
+    "Un comercio electrónico híbrido (D2C + Suscripción VIP) evoluciona rápidamente en UX móvil, promociones, variantes de tallas/colores y reglas de validación en pasarela.",
+    "Scrum mitigó riesgos técnicos desde el Sprint 1 probando el catálogo y PostgreSQL temprano, en lugar de descubrir fallas de integración al final como ocurriría en Cascada.",
+    "Permitió validar cada incremento en vivo (Storefront → Auth/Carrito/Checkout → Perfil/Admin/Ingeniería) asegurando calidad con Pruebas E2E en cada cierre de Sprint.",
+  ],
+  scrumRoles: [
+    {
+      role: "Product Owner (PO)",
+      owner: "Roger García (@rgamercm)",
+      responsibility:
+        "Define la visión de Kinetix Activewear, prioriza el Product Backlog por valor de negocio (HU-01 a HU-09) y valida los Criterios de Aceptación.",
+    },
+    {
+      role: "Scrum Master",
+      owner: "Líder de Metodología",
+      responsibility:
+        "Asegura la aplicación correcta de los Sprints, la comparativa formal frente a Waterfall y la eliminación de bloqueos técnicos/arquitectónicos.",
+    },
+    {
+      role: "Development Team",
+      owner: "Ingeniería Full-Stack & QA",
+      responsibility:
+        "Equipo multidisciplinario encargado de Frontend (React/Next.js), Backend REST, Modelado PostgreSQL 3FN, Seguridad y Despliegue Cloud.",
+    },
+  ],
+  scrumCeremonies: [
+    {
+      name: "Product Backlog",
+      detail: "9 Historias de Usuario priorizadas (46 Story Points totales) trazadas a RF-01..RF-12.",
+    },
+    {
+      name: "Sprint Planning",
+      detail: "División en 3 Sprints semanales incrementales con meta entregable y verificable.",
+    },
+    {
+      name: "Sprint Review & DoD",
+      detail: "Cada Sprint cierra solo tras superar typecheck, ESLint, pruebas unitarias/BD y pruebas E2E.",
+    },
+    {
+      name: "Sprint Retrospective",
+      detail: "Endurecimiento post-Sprint 3 (bloqueo `pg_advisory_xact_lock`, cookies HTTPS y QA en producción).",
+    },
+  ],
+};
 
 export const VIABILITIES = [
   {
     title: "Viabilidad Técnica",
     status: "Aprobada",
     detail:
-      "Stack Next.js App Router + React + Tailwind CSS + PostgreSQL estándar (PGlite local / Neon-Supabase nube). Cero licencias pagas y portabilidad total.",
+      "Stack Next.js App Router + React 19 + Tailwind CSS + PostgreSQL estándar (PGlite local / Neon PostgreSQL en nube). Cero licencias pagas y portabilidad total.",
   },
   {
     title: "Viabilidad Económica",
     status: "$0 USD Costo",
     detail:
-      "Alojamiento gratuito en Vercel Hobby, repositorio en GitHub (@rgamercm) y base de datos PostgreSQL gratuita en Neon/Supabase sin tarjeta de crédito.",
+      "Alojamiento gratuito en Vercel Hobby, repositorio en GitHub (@rgamercm) y PostgreSQL gratuito en Neon sin tarjeta de crédito ni comisiones por venta.",
   },
   {
     title: "Viabilidad de Mercado",
     status: "Alta Demanda",
     detail:
-      "El segmento athleisure 18–35 años combina compras recurrentes con fidelización Club VIP, elevando la retención frente a tiendas tradicionales.",
+      "El segmento athleisure 18–35 años combina compras puntuales con fidelización Club VIP (-15% y envío gratis), elevando recurrencia y ticket promedio.",
   },
   {
     title: "Viabilidad Legal",
     status: "Cumplimiento",
     detail:
-      "Contraseñas con scrypt + salt, sesiones JWT HttpOnly, SQL parametrizado y pasarela simulada educativa sin almacenar CVV ni datos bancarios reales.",
+      "Contraseñas con scrypt + salt, JWT en cookies HttpOnly/Secure, SQL parametrizado y pasarela simulada educativa sin almacenar CVV ni datos bancarios reales.",
   },
   {
     title: "Viabilidad Operativa",
     status: "Óptima",
     detail:
-      "UX mobile-first de adopción inmediata para compradores y panel administrativo CRUD sin necesidad de conocimientos SQL.",
+      "UX mobile-first de adopción inmediata para clientes y Panel Admin CRUD para gestionar productos, variantes SKU, pedidos y KPIs sin tocar código SQL.",
   },
   {
     title: "Viabilidad Temporal",
     status: "En Plazo",
     detail:
-      "Ejecución organizada en 3 Sprints incrementales dentro del lapso oficial de la evaluación (19 nov – 04 dic 2026).",
+      "Ejecución organizada en 3 Sprints incrementales dentro de la ventana oficial de la evaluación (19 nov – 04 dic 2026).",
+  },
+];
+
+export const STRUCTURED_PROPOSAL = {
+  modules: [
+    {
+      code: "KA-100",
+      name: "Storefront y Catálogo Técnico",
+      route: "/ · /producto/[slug]",
+      detail:
+        "Hero de alto impacto, filtros combinados (categoría, género, talla, búsqueda en vivo, ordenamiento), conmutador USD / Bs., matriz interactiva Color/Talla/SKU con stock real y reseñas verificadas.",
+    },
+    {
+      code: "KA-200",
+      name: "Suscripción Club Kinetix VIP",
+      route: "/vip",
+      detail:
+        "Planes Mensual ($14.99) y Trimestral ($39.99) registrados en PostgreSQL que activan automáticamente 15% OFF permanente y envío gratuito sin monto mínimo.",
+    },
+    {
+      code: "KA-300",
+      name: "Carrito Persistente & Pasarela Multi-método",
+      route: "/checkout · /pedidos/[id]",
+      detail:
+        "Carrito sincronizado en BD (fusión invitado → usuario al autenticar), motor de cupones (KINETIX10, FIT20, BIENVENIDO5), transacciones ACID que descuentan stock sin sobreventa y recibo imprimible.",
+    },
+    {
+      code: "KA-400",
+      name: "Identidad, Perfil y Seguimiento",
+      route: "/auth · /perfil",
+      detail:
+        "Registro e inicio de sesión con scrypt + JWT HttpOnly, libreta de direcciones (1:N), estado de membresía VIP y línea de tiempo en vivo del pedido.",
+    },
+    {
+      code: "KA-500",
+      name: "Panel Administrativo CRUD",
+      route: "/admin",
+      detail:
+        "Acceso exclusivo rol admin: dashboard KPIs (ingresos, pedidos, VIPs, ventas por categoría, alertas de stock ≤ 10), creación/edición de productos + SKUs y actualización de estado de órdenes/pagos.",
+    },
+    {
+      code: "KA-600",
+      name: "Ingeniería del Proyecto (Académico)",
+      route: "/ingenieria",
+      detail:
+        "Módulo discreto para evaluación docente: comparativa Scrum vs. Waterfall, justificación, viabilidades, RF/RNF, bitácora de Sprints, DER interactivo SVG y arquitectura.",
+    },
+  ],
+  paymentMethods: [
+    {
+      method: "Tarjeta de Crédito / Débito (Simulada)",
+      validation: "Algoritmo de Luhn + fecha MM/AA vigente + CVV 3–4 dígitos",
+      behavior:
+        "Autoriza al instante (`aprobado` / `pagado`), almacena solo los últimos 4 dígitos y genera código AUTH.",
+    },
+    {
+      method: "Pago Móvil (Bolívares VES)",
+      validation: "Banco emisor, teléfono válido y referencia ≥ 6 dígitos",
+      behavior:
+        "Calcula monto equivalente en Bs. a tasa referencial y registra pago instantáneo en `moneda_local = VES`.",
+    },
+    {
+      method: "Transferencia Bancaria",
+      validation: "Banco origen, titular y número de comprobante",
+      behavior:
+        "Crea la orden en estado `pendiente` y pago `verificando` hasta que el administrador la apruebe en `/admin`.",
+    },
+    {
+      method: "Cripto Billetera (USDT TRC20)",
+      validation: "Hash de transacción / referencia de red TRC20",
+      behavior:
+        "Liquida en `USDT` registrando red y comprobante JSON en tabla `pagos`.",
+    },
+  ],
+};
+
+export const FUNCTIONAL_REQUIREMENTS = [
+  { id: "RF-01", title: "Gestión de Catálogo", detail: "Listar productos activos con búsqueda textual, filtro por categoría, género, talla y ordenamiento." },
+  { id: "RF-02", title: "Variantes SKU y Stock Real", detail: "Cada producto gestiona variantes (talla, color, SKU, stock) impidiendo agregar o comprar más unidades que las disponibles." },
+  { id: "RF-03", title: "Registro y Autenticación Segura", detail: "Registro y login con contraseña hasheada (scrypt + salt), cookie JWT HttpOnly y cierre de sesión." },
+  { id: "RF-04", title: "Carrito Persistente + Fusión", detail: "CRUD de ítems sincronizado en PostgreSQL con fusión automática de carrito invitado al iniciar sesión o registrarse." },
+  { id: "RF-05", title: "Cupones y Descuento VIP", detail: "Validación server-side de cupones (porcentaje/fijo, mínimo de compra) más 15% OFF y envío gratis automático para Club VIP." },
+  { id: "RF-06", title: "Checkout Transaccional ACID", detail: "Verificación de stock, reserva/descuento atómico en `variantes_sku` y creación simultánea de pedido y líneas históricas." },
+  { id: "RF-07", title: "Pasarela Multi-método", detail: "Procesamiento validado en servidor para Tarjeta (Luhn), Pago Móvil (VES), Transferencia y USDT con registro en `pagos`." },
+  { id: "RF-08", title: "Gestión de Suscripción VIP", detail: "Activación, consulta y cancelación de membresía mensual o trimestral Club Kinetix desde `/vip`." },
+  { id: "RF-09", title: "Perfil, Direcciones y Tracking", detail: "Gestión de direcciones de envío (1:N), historial privado de compras y comprobante imprimible `/pedidos/[id]`." },
+  { id: "RF-10", title: "Reseñas Verificadas", detail: "Publicación de calificaciones (1–5 estrellas) y comentarios por producto con actualización de promedio." },
+  { id: "RF-11", title: "Panel Administrativo CRUD", detail: "Ruta protegida por rol admin con KPIs, ventas por categoría, alertas de stock bajo, gestión de órdenes y CRUD productos/SKU." },
+  { id: "RF-12", title: "Apartado Ingeniería del Proyecto", detail: "Documentación interactiva viva integrada en `/ingenieria` con Scrum vs. Waterfall, cómo se construyó, RF/RNF y DER 3FN." },
+];
+
+export const NON_FUNCTIONAL_REQUIREMENTS = [
+  { id: "RNF-01", title: "Usabilidad y Diseño Responsivo", detail: "Interfaz mobile-first adaptable desde 360px/390px hasta escritorio sin desbordamiento horizontal." },
+  { id: "RNF-02", title: "Seguridad de Datos y Sesiones", detail: "Hashing scrypt con salt, cookies HttpOnly + Secure en HTTPS, consultas SQL 100% parametrizadas y control RBAC (401/403)." },
+  { id: "RNF-03", title: "Integridad Transaccional", detail: "Uso de transacciones BEGIN/COMMIT/ROLLBACK y bloqueo de inicialización `pg_advisory_xact_lock`." },
+  { id: "RNF-04", title: "Portabilidad y Costo Cero", detail: "Adaptador dual SQL estándar: PGlite WASM en local sin configuración y PostgreSQL Cloud (`pg`) en Neon + Vercel Free." },
+  { id: "RNF-05", title: "Arquitectura en 3 Capas", detail: "Separación desacoplada entre Presentación (React/Next), Lógica de Negocio (API Routes) y Acceso a Datos (`db.ts`/`domain.ts`)." },
+];
+
+export const HOW_IT_WAS_BUILT_STEPS = [
+  {
+    phase: "Fase 1 · Ideación y Prompt PM",
+    summary:
+      "Se seleccionó el nicho Kinetix Activewear, se completaron todos los corchetes del Prompt Oficial de la guía y se dedujo el uso de Scrum (Ágil) frente a Waterfall.",
+  },
+  {
+    phase: "Fase 2 · Viabilidad y BD 3FN",
+    summary:
+      "Se evaluaron las 6 viabilidades (técnica, económica $0, mercado, legal, operativa y temporal) y se diseñó el esquema SQL de 13 tablas normalizadas en 3FN.",
+  },
+  {
+    phase: "Sprint 1 · Storefront y Ficha SKU",
+    summary:
+      "Construcción del catálogo público `/`, filtros combinados en `/api/productos`, generación de assets locales en `public/products/` y ficha técnica `/producto/[slug]`.",
+  },
+  {
+    phase: "Sprint 2 · Auth, VIP y Pasarela",
+    summary:
+      "Autenticación JWT con fusión de carrito invitado, membresía Club Kinetix VIP (-15% + envío gratis), cupones y pasarela multi-método con transacciones ACID.",
+  },
+  {
+    phase: "Sprint 3 · Admin, Perfil e Ingeniería",
+    summary:
+      "Historial y recibo imprimible `/pedidos/[id]`, Panel Admin CRUD `/admin` con KPIs en tiempo real y este módulo académico `/ingenieria`.",
+  },
+  {
+    phase: "Fase Final · QA Integral y Despliegue Cloud",
+    summary:
+      "Verificación automatizada (`tsc`, ESLint, `npm test`, 12 bloques E2E en `qa-full-suite.mjs`), publicación en GitHub `@rgamercm`, PostgreSQL en Neon y Vercel (`https://kinetix-activewear.vercel.app`).",
+  },
+];
+
+export const TEACHER_EVALUATION_GUIDE = [
+  {
+    criterion: "Prompt Oficial Completado & Propuesta PM",
+    where: "Pestaña Prompt, Propuesta & Viabilidad",
+    verification: "Prompt copiable con todos los campos rellenados + módulos KA-100..600 y flujo de pagos.",
+  },
+  {
+    criterion: "Comparativa Scrum vs. Waterfall (PGA Sem. 9)",
+    where: "Pestaña Scrum vs. Waterfall",
+    verification: "Deducción Ágil/Scrum vs. Cascada, ciclo iterativo de la guía, cuándo usar cada uno y roles.",
+  },
+  {
+    criterion: "Estudio de Viabilidad (Clase #2)",
+    where: "Pestaña Prompt, Propuesta & Viabilidad",
+    verification: "Las 6 dimensiones aprobadas operando en stack gratuito ($0 USD).",
+  },
+  {
+    criterion: "Requerimientos & Diccionario 3FN (PGA Sem. 11)",
+    where: "Pestañas Requerimientos y DER 3FN & Diccionario",
+    verification: "Lista completa RF-01..12, RNF-01..05 y diagrama SVG interactivo con las 13 tablas PostgreSQL.",
+  },
+  {
+    criterion: "App Full-Stack Operativa en Internet",
+    where: "Tienda / · /vip · /checkout · /admin · /api/health",
+    verification: "Conectada a Neon PostgreSQL Cloud con acceso demo en 1 clic desde /auth.",
   },
 ];
 
@@ -140,11 +347,13 @@ export const DATA_DICTIONARY_TABLES: TableDef[] = [
     y: 40,
     description: "Credenciales de clientes y administradores con hash scrypt y rol.",
     columns: [
-      { name: "id", type: "SERIAL", constraints: "PK", description: "ID único" },
+      { name: "id", type: "SERIAL", constraints: "PK", description: "ID único autoincremental" },
       { name: "nombre", type: "VARCHAR(100)", constraints: "NOT NULL", description: "Nombre completo" },
       { name: "email", type: "VARCHAR(150)", constraints: "UNIQUE, NOT NULL", description: "Correo de acceso" },
       { name: "password_hash", type: "TEXT", constraints: "NOT NULL", description: "Salt + Hash scrypt" },
+      { name: "telefono", type: "VARCHAR(30)", constraints: "NULLABLE", description: "Teléfono / Pago Móvil" },
       { name: "rol", type: "VARCHAR(20)", constraints: "CHECK ('cliente','admin')", description: "Rol de autorización" },
+      { name: "creado_en", type: "TIMESTAMPTZ", constraints: "DEFAULT NOW()", description: "Fecha de registro" },
     ],
   },
   {
@@ -158,8 +367,13 @@ export const DATA_DICTIONARY_TABLES: TableDef[] = [
       { name: "id", type: "SERIAL", constraints: "PK", description: "ID de dirección" },
       { name: "usuario_id", type: "INTEGER", constraints: "FK → usuarios.id", description: "Propietario" },
       { name: "alias", type: "VARCHAR(50)", constraints: "NOT NULL", description: "Casa / Gym / Oficina" },
-      { name: "ciudad / estado", type: "VARCHAR(80)", constraints: "NOT NULL", description: "Ubicación" },
+      { name: "destinatario", type: "VARCHAR(100)", constraints: "NOT NULL", description: "Persona que recibe" },
+      { name: "telefono", type: "VARCHAR(30)", constraints: "NOT NULL", description: "Contacto de entrega" },
+      { name: "ciudad", type: "VARCHAR(80)", constraints: "NOT NULL", description: "Ciudad destino" },
+      { name: "estado", type: "VARCHAR(80)", constraints: "NOT NULL", description: "Estado / Región" },
       { name: "linea_direccion", type: "TEXT", constraints: "NOT NULL", description: "Dirección detallada" },
+      { name: "codigo_postal", type: "VARCHAR(20)", constraints: "DEFAULT ''", description: "Zona postal" },
+      { name: "es_principal", type: "BOOLEAN", constraints: "DEFAULT FALSE", description: "Dirección predeterminada" },
     ],
   },
   {
@@ -171,10 +385,15 @@ export const DATA_DICTIONARY_TABLES: TableDef[] = [
     description: "Membresías Club Kinetix VIP con descuento 15% y envío gratuito.",
     columns: [
       { name: "id", type: "SERIAL", constraints: "PK", description: "ID suscripción" },
-      { name: "usuario_id", type: "INTEGER", constraints: "FK → usuarios.id", description: "Miembro" },
+      { name: "usuario_id", type: "INTEGER", constraints: "FK → usuarios.id", description: "Miembro VIP" },
       { name: "plan", type: "VARCHAR(30)", constraints: "CHECK ('mensual','trimestral')", description: "Periodicidad" },
       { name: "precio_usd", type: "NUMERIC(10,2)", constraints: "NOT NULL", description: "Tarifa pagada" },
+      { name: "descuento_pct", type: "INTEGER", constraints: "DEFAULT 15", description: "% descuento automático" },
+      { name: "envio_gratis", type: "BOOLEAN", constraints: "DEFAULT TRUE", description: "Exoneración de flete" },
       { name: "estado", type: "VARCHAR(20)", constraints: "CHECK ('activa','cancelada')", description: "Vigencia" },
+      { name: "metodo_pago", type: "VARCHAR(40)", constraints: "NOT NULL", description: "Medio de afiliación" },
+      { name: "referencia_pago", type: "VARCHAR(80)", constraints: "NOT NULL", description: "Comprobante VIP" },
+      { name: "fecha_inicio", type: "TIMESTAMPTZ", constraints: "DEFAULT NOW()", description: "Inicio del ciclo" },
       { name: "fecha_fin", type: "TIMESTAMPTZ", constraints: "NOT NULL", description: "Expiración del ciclo" },
     ],
   },
@@ -189,6 +408,7 @@ export const DATA_DICTIONARY_TABLES: TableDef[] = [
       { name: "id", type: "SERIAL", constraints: "PK", description: "ID categoría" },
       { name: "nombre", type: "VARCHAR(80)", constraints: "NOT NULL", description: "Nombre visible" },
       { name: "slug", type: "VARCHAR(80)", constraints: "UNIQUE, NOT NULL", description: "Identificador URL" },
+      { name: "descripcion", type: "TEXT", constraints: "NOT NULL", description: "Resumen de línea" },
     ],
   },
   {
@@ -202,8 +422,15 @@ export const DATA_DICTIONARY_TABLES: TableDef[] = [
       { name: "id", type: "SERIAL", constraints: "PK", description: "ID producto" },
       { name: "categoria_id", type: "INTEGER", constraints: "FK → categorias.id", description: "Categoría padre" },
       { name: "nombre", type: "VARCHAR(140)", constraints: "NOT NULL", description: "Nombre comercial" },
+      { name: "slug", type: "VARCHAR(140)", constraints: "UNIQUE, NOT NULL", description: "Slug URL amigable" },
+      { name: "descripcion", type: "TEXT", constraints: "NOT NULL", description: "Detalle de la prenda" },
+      { name: "especificaciones", type: "JSONB", constraints: "DEFAULT '{}'", description: "Ficha técnica textil" },
       { name: "precio_usd", type: "NUMERIC(10,2)", constraints: "CHECK >= 0", description: "Precio base USD" },
-      { name: "especificaciones", type: "JSONB", constraints: "NOT NULL", description: "Ficha textil" },
+      { name: "genero", type: "VARCHAR(20)", constraints: "CHECK ('Mujer','Hombre','Unisex')", description: "Segmento" },
+      { name: "imagen_url", type: "TEXT", constraints: "NOT NULL", description: "Asset de producto" },
+      { name: "destacado", type: "BOOLEAN", constraints: "DEFAULT FALSE", description: "Prioridad en portada" },
+      { name: "activo", type: "BOOLEAN", constraints: "DEFAULT TRUE", description: "Visible en catálogo" },
+      { name: "creado_en", type: "TIMESTAMPTZ", constraints: "DEFAULT NOW()", description: "Fecha de alta" },
     ],
   },
   {
@@ -217,7 +444,9 @@ export const DATA_DICTIONARY_TABLES: TableDef[] = [
       { name: "id", type: "SERIAL", constraints: "PK", description: "ID variante" },
       { name: "producto_id", type: "INTEGER", constraints: "FK → productos.id", description: "Producto padre" },
       { name: "sku", type: "VARCHAR(50)", constraints: "UNIQUE, NOT NULL", description: "Código único SKU" },
-      { name: "talla / color", type: "VARCHAR", constraints: "NOT NULL", description: "Atributos físicos" },
+      { name: "talla", type: "VARCHAR(20)", constraints: "NOT NULL", description: "XS / S / M / L / XL / Única" },
+      { name: "color", type: "VARCHAR(40)", constraints: "NOT NULL", description: "Nombre del color" },
+      { name: "color_hex", type: "VARCHAR(10)", constraints: "DEFAULT '#18181B'", description: "Color visual HEX" },
       { name: "stock", type: "INTEGER", constraints: "CHECK >= 0", description: "Inventario disponible" },
     ],
   },
@@ -233,6 +462,8 @@ export const DATA_DICTIONARY_TABLES: TableDef[] = [
       { name: "producto_id", type: "INTEGER", constraints: "FK → productos.id", description: "Prenda evaluada" },
       { name: "usuario_id", type: "INTEGER", constraints: "FK → usuarios.id", description: "Autor" },
       { name: "calificacion", type: "INTEGER", constraints: "CHECK 1..5", description: "Puntuación" },
+      { name: "comentario", type: "TEXT", constraints: "NOT NULL", description: "Opinión escrita" },
+      { name: "creado_en", type: "TIMESTAMPTZ", constraints: "DEFAULT NOW()", description: "Fecha de reseña" },
     ],
   },
   {
@@ -246,6 +477,7 @@ export const DATA_DICTIONARY_TABLES: TableDef[] = [
       { name: "id", type: "SERIAL", constraints: "PK", description: "ID carrito" },
       { name: "usuario_id", type: "INTEGER", constraints: "UNIQUE FK → usuarios.id", description: "Usuario dueño" },
       { name: "session_token", type: "VARCHAR(80)", constraints: "UNIQUE", description: "Token invitado" },
+      { name: "actualizado_en", type: "TIMESTAMPTZ", constraints: "DEFAULT NOW()", description: "Última actividad" },
     ],
   },
   {
@@ -271,9 +503,12 @@ export const DATA_DICTIONARY_TABLES: TableDef[] = [
     description: "Códigos promocionales de descuento porcentual o monto fijo.",
     columns: [
       { name: "id", type: "SERIAL", constraints: "PK", description: "ID cupón" },
-      { name: "codigo", type: "VARCHAR(40)", constraints: "UNIQUE", description: "Código ej. KINETIX10" },
-      { name: "tipo / valor", type: "VARCHAR / NUMERIC", constraints: "CHECK > 0", description: "Porcentaje o fijo" },
+      { name: "codigo", type: "VARCHAR(40)", constraints: "UNIQUE, NOT NULL", description: "Ej. KINETIX10" },
+      { name: "tipo", type: "VARCHAR(20)", constraints: "CHECK ('porcentaje','fijo')", description: "Modalidad" },
+      { name: "valor", type: "NUMERIC(10,2)", constraints: "CHECK > 0", description: "Porcentaje o monto USD" },
       { name: "minimo_usd", type: "NUMERIC(10,2)", constraints: "DEFAULT 0", description: "Compra mínima" },
+      { name: "activo", type: "BOOLEAN", constraints: "DEFAULT TRUE", description: "Habilitado" },
+      { name: "expira_en", type: "TIMESTAMPTZ", constraints: "NULLABLE", description: "Fecha de vencimiento" },
     ],
   },
   {
@@ -285,11 +520,18 @@ export const DATA_DICTIONARY_TABLES: TableDef[] = [
     description: "Cabecera de orden confirmada con snapshot histórico de dirección y descuentos.",
     columns: [
       { name: "id", type: "SERIAL", constraints: "PK", description: "ID orden" },
-      { name: "codigo_orden", type: "VARCHAR(30)", constraints: "UNIQUE", description: "Ej. KX-2026-..." },
+      { name: "codigo_orden", type: "VARCHAR(30)", constraints: "UNIQUE, NOT NULL", description: "Ej. KX-2026-..." },
       { name: "usuario_id", type: "INTEGER", constraints: "FK → usuarios.id", description: "Comprador" },
+      { name: "direccion_id", type: "INTEGER", constraints: "FK → direcciones.id", description: "Dirección referenciada" },
       { name: "direccion_snapshot", type: "JSONB", constraints: "NOT NULL", description: "Copia inmutable envío" },
+      { name: "cupon_codigo", type: "VARCHAR(40)", constraints: "NULLABLE", description: "Cupón aplicado" },
+      { name: "subtotal_usd", type: "NUMERIC(10,2)", constraints: "NOT NULL", description: "Subtotal bruto" },
+      { name: "descuento_vip_usd", type: "NUMERIC(10,2)", constraints: "DEFAULT 0", description: "Ahorro Club VIP" },
+      { name: "descuento_cupon_usd", type: "NUMERIC(10,2)", constraints: "DEFAULT 0", description: "Ahorro por cupón" },
+      { name: "envio_usd", type: "NUMERIC(10,2)", constraints: "DEFAULT 0", description: "Costo de envío" },
       { name: "total_usd", type: "NUMERIC(10,2)", constraints: "NOT NULL", description: "Total liquidado" },
       { name: "estado", type: "VARCHAR(30)", constraints: "CHECK 6 estados", description: "Ciclo logístico" },
+      { name: "creado_en", type: "TIMESTAMPTZ", constraints: "DEFAULT NOW()", description: "Fecha de compra" },
     ],
   },
   {
@@ -298,13 +540,18 @@ export const DATA_DICTIONARY_TABLES: TableDef[] = [
     group: "transacciones",
     x: 800,
     y: 250,
-    description: "Detalle histórico de productos y precios al momento de compra.",
+    description: "Detalle histórico de productos y precios congelados al momento de compra.",
     columns: [
       { name: "id", type: "SERIAL", constraints: "PK", description: "ID detalle" },
       { name: "pedido_id", type: "INTEGER", constraints: "FK → pedidos.id", description: "Orden padre" },
       { name: "variante_id", type: "INTEGER", constraints: "FK → variantes_sku.id", description: "SKU descontado" },
+      { name: "nombre_producto", type: "VARCHAR(140)", constraints: "NOT NULL", description: "Nombre histórico" },
+      { name: "sku", type: "VARCHAR(50)", constraints: "NOT NULL", description: "SKU histórico" },
+      { name: "talla", type: "VARCHAR(20)", constraints: "NOT NULL", description: "Talla comprada" },
+      { name: "color", type: "VARCHAR(40)", constraints: "NOT NULL", description: "Color comprado" },
       { name: "cantidad", type: "INTEGER", constraints: "CHECK > 0", description: "Cantidad comprada" },
       { name: "precio_unitario_usd", type: "NUMERIC(10,2)", constraints: "NOT NULL", description: "Precio congelado" },
+      { name: "subtotal_usd", type: "NUMERIC(10,2)", constraints: "NOT NULL", description: "Total de línea" },
     ],
   },
   {
@@ -317,10 +564,16 @@ export const DATA_DICTIONARY_TABLES: TableDef[] = [
     columns: [
       { name: "id", type: "SERIAL", constraints: "PK", description: "ID transacción" },
       { name: "pedido_id", type: "INTEGER", constraints: "UNIQUE FK → pedidos.id", description: "Orden pagada" },
-      { name: "metodo", type: "VARCHAR(40)", constraints: "tarjeta|pago_movil|transf|usdt", description: "Canal de pago" },
+      { name: "metodo", type: "VARCHAR(40)", constraints: "tarjeta|pago_movil|transferencia|cripto_usdt", description: "Canal de pago" },
+      { name: "monto_usd", type: "NUMERIC(10,2)", constraints: "NOT NULL", description: "Equivalente USD" },
+      { name: "moneda_local", type: "VARCHAR(10)", constraints: "DEFAULT 'USD'", description: "USD / VES / USDT" },
+      { name: "monto_local", type: "NUMERIC(12,2)", constraints: "NOT NULL", description: "Monto en moneda pago" },
       { name: "referencia", type: "VARCHAR(100)", constraints: "NOT NULL", description: "Autorización / Ref." },
-      { name: "monto_local / moneda", type: "NUMERIC / VARCHAR", constraints: "NOT NULL", description: "Monto USD/VES/USDT" },
+      { name: "ultimos_4", type: "VARCHAR(4)", constraints: "NULLABLE", description: "Últimos 4 tarjeta" },
+      { name: "banco", type: "VARCHAR(80)", constraints: "NULLABLE", description: "Banco emisor" },
       { name: "estado", type: "VARCHAR(20)", constraints: "aprobado|verificando|rechazado", description: "Estado financiero" },
+      { name: "comprobante_json", type: "JSONB", constraints: "DEFAULT '{}'", description: "Metadatos recibo" },
+      { name: "pagado_en", type: "TIMESTAMPTZ", constraints: "DEFAULT NOW()", description: "Marca temporal pago" },
     ],
   },
 ];

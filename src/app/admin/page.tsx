@@ -266,18 +266,24 @@ export default function AdminPage() {
             Actualizar
           </button>
           <div className="inline-flex p-1 rounded-xl bg-slate-200/70">
-            {(["resumen", "ordenes", "productos"] as const).map((t) => (
+            {(
+              [
+                { id: "resumen", label: "Resumen" },
+                { id: "ordenes", label: "Órdenes" },
+                { id: "productos", label: "Productos" },
+              ] as const
+            ).map((t) => (
               <button
-                key={t}
+                key={t.id}
                 type="button"
-                onClick={() => setTab(t)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold capitalize cursor-pointer ${
-                  tab === t
+                onClick={() => setTab(t.id)}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
+                  tab === t.id
                     ? "bg-[#0B0F19] text-[#C3F53C]"
                     : "text-slate-700 hover:text-slate-950"
                 }`}
               >
-                {t}
+                {t.label}
               </button>
             ))}
           </div>
