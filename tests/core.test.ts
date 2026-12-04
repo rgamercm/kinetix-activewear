@@ -11,6 +11,7 @@ import {
   signSessionToken,
   verifySessionToken,
 } from "../src/lib/crypto-auth";
+import { buildOfficialReportPdf } from "../src/lib/pdf-report";
 
 test("Pricing: calcula subtotal, envío estándar y gratis >= $75", () => {
   const std = calculateTotals({
@@ -77,4 +78,22 @@ test("Auth: hashing scrypt y firma JWT HS256 resisten alteración", () => {
 
   const tampered = token.slice(0, -2) + "XX";
   assert.equal(verifySessionToken(tampered), null);
+});
+
+test("PDF Report: genera documento PDF oficial válido y multipágina desde datos actuales", () => {
+  const bytes = buildOfficialReportPdf({
+    engineName: "PostgreSQL Cloud (pg / Neon-Supabase)",
+    productos: 8,
+    variantes: 35,
+    categorias: 4,
+    pedidos: 1,
+    usuarios: 2,
+    vipsActivos: 1,
+    generatedAtIso: new Date().toISOString(),
+    commitSha: "abcdef1234567",
+  });
+  assert.ok(bytes instanceof Uint8Array);
+  assert.ok(bytes.byteLength > 10000);
+  const header = Buffer.from(bytes.slice(0, 5)).toString("ascii");
+  assert.equal(header, "%PDF-");
 });

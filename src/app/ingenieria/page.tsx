@@ -15,6 +15,9 @@ import {
   Wrench,
   ExternalLink,
   CreditCard,
+  FileText,
+  Download,
+  RefreshCw,
 } from "lucide-react";
 import {
   DATA_DICTIONARY_TABLES,
@@ -37,11 +40,13 @@ type EngineeringTab =
   | "requerimientos"
   | "scrum"
   | "datos"
-  | "guia";
+  | "guia"
+  | "pdf";
 
 export default function IngenieriaPage() {
   const { notify } = useStore();
   const [tab, setTab] = useState<EngineeringTab>("metodologia");
+  const [pdfVersion, setPdfVersion] = useState(1);
   const [selectedTable, setSelectedTable] = useState<TableDef>(
     DATA_DICTIONARY_TABLES[0]
   );
@@ -78,6 +83,7 @@ export default function IngenieriaPage() {
     { id: "scrum", label: "Cómo se Hizo & Sprints", icon: <Wrench className="w-4 h-4" /> },
     { id: "datos", label: "DER 3FN & Diccionario", icon: <Database className="w-4 h-4" /> },
     { id: "guia", label: "Guía Docente & Arquitectura", icon: <GraduationCap className="w-4 h-4" /> },
+    { id: "pdf", label: "Informe PDF (Ver / Descargar)", icon: <FileText className="w-4 h-4" /> },
   ];
 
   const groupColors: Record<TableDef["group"], string> = {
@@ -109,18 +115,38 @@ export default function IngenieriaPage() {
           </p>
         </div>
 
-        {health && (
-          <div className="p-4 rounded-2xl bg-slate-900 border border-slate-700 text-xs space-y-1 shrink-0">
-            <p className="text-[#C3F53C] font-extrabold flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#C3F53C]" />
-              Motor Activo: {health.engine}
-            </p>
-            <p className="text-slate-300">
-              {health.stats?.productos} productos · {health.stats?.variantes}{" "}
-              variantes SKU · {health.stats?.pedidos} órdenes
-            </p>
+        <div className="flex flex-col gap-3 shrink-0">
+          {health && (
+            <div className="p-4 rounded-2xl bg-slate-900 border border-slate-700 text-xs space-y-1">
+              <p className="text-[#C3F53C] font-extrabold flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#C3F53C]" />
+                Motor Activo: {health.engine}
+              </p>
+              <p className="text-slate-300">
+                {health.stats?.productos} productos · {health.stats?.variantes}{" "}
+                variantes SKU · {health.stats?.pedidos} órdenes
+              </p>
+            </div>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setTab("pdf")}
+              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 border border-slate-700 cursor-pointer"
+            >
+              <FileText className="w-3.5 h-3.5 text-[#C3F53C]" />
+              Ver Informe PDF
+            </button>
+            <a
+              href="/api/ingenieria/pdf?download=1"
+              download="Entrega_Oficial_Scrum_Vs_Waterfall_Kinetix_Activewear_Roger_Garcia.pdf"
+              className="px-3.5 py-2 rounded-xl bg-[#C3F53C] hover:bg-[#b5e62f] text-[#0B0F19] text-xs font-extrabold inline-flex items-center gap-1.5"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Descargar PDF
+            </a>
           </div>
-        )}
+        </div>
       </div>
 
       {/* Navigation Tabs */}
@@ -892,6 +918,85 @@ export default function IngenieriaPage() {
                 <code className="font-mono">DATABASE_URL</code>.
               </p>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 7: VISOR Y DESCARGA DE INFORME PDF SINCRONIZADO */}
+      {tab === "pdf" && (
+        <div className="space-y-5">
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                Generación Dinámica en Tiempo Real (/api/ingenieria/pdf)
+              </span>
+              <h2 className="text-lg font-black text-slate-950">
+                Informe Oficial en PDF — Siempre Actualizado
+              </h2>
+              <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
+                Este documento se compila dinámicamente en el servidor a partir de la
+                especificación vigente del sistema y los conteos reales en PostgreSQL
+                (Neon / PGlite). Cada nueva mejora o cambio implementado queda
+                automáticamente incluido al visualizar o descargar el PDF.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setPdfVersion((v) => v + 1)}
+                className="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:border-slate-900 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                Actualizar Vista
+              </button>
+              <a
+                href={`/api/ingenieria/pdf?v=${pdfVersion}`}
+                target="_blank"
+                rel="noreferrer"
+                className="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-[#C3F53C]" />
+                Abrir PDF en Nueva Pestaña
+              </a>
+              <a
+                href={`/api/ingenieria/pdf?download=1&v=${pdfVersion}`}
+                download="Entrega_Oficial_Scrum_Vs_Waterfall_Kinetix_Activewear_Roger_Garcia.pdf"
+                className="px-4 py-2.5 rounded-xl bg-[#C3F53C] hover:bg-[#b5e62f] text-[#0B0F19] text-xs font-black inline-flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Descargar PDF Oficial
+              </a>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-3xl border border-slate-200 p-4 space-y-3">
+            <iframe
+              key={pdfVersion}
+              src={`/api/ingenieria/pdf?v=${pdfVersion}#toolbar=1&navpanes=0`}
+              title="Informe Oficial Scrum vs Waterfall — Kinetix Activewear"
+              className="w-full h-[760px] rounded-2xl border border-slate-200 bg-slate-100"
+            />
+            <p className="text-[11px] text-slate-500 text-center">
+              ¿Navegas desde móvil o tu navegador no previsualiza PDFs incrustados? Usa{" "}
+              <a
+                href={`/api/ingenieria/pdf?v=${pdfVersion}`}
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-slate-900 underline"
+              >
+                Abrir PDF en pantalla completa
+              </a>{" "}
+              o{" "}
+              <a
+                href={`/api/ingenieria/pdf?download=1&v=${pdfVersion}`}
+                download="Entrega_Oficial_Scrum_Vs_Waterfall_Kinetix_Activewear_Roger_Garcia.pdf"
+                className="font-bold text-emerald-700 underline"
+              >
+                Descargar PDF Oficial
+              </a>
+              .
+            </p>
           </div>
         </div>
       )}

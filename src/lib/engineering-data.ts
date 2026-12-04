@@ -145,10 +145,10 @@ export const STRUCTURED_PROPOSAL = {
     },
     {
       code: "KA-600",
-      name: "Ingeniería del Proyecto (Académico)",
-      route: "/ingenieria",
+      name: "Ingeniería del Proyecto (Académico + PDF en Vivo)",
+      route: "/ingenieria · /api/ingenieria/pdf",
       detail:
-        "Módulo discreto para evaluación docente: comparativa Scrum vs. Waterfall, justificación, viabilidades, RF/RNF, bitácora de Sprints, DER interactivo SVG y arquitectura.",
+        "Módulo discreto para evaluación docente: comparativa Scrum vs. Waterfall, viabilidades, RF/RNF, cómo se construyó, DER interactivo SVG y visor/descarga de Informe PDF sincronizado automáticamente con cada actualización.",
     },
   ],
   paymentMethods: [
@@ -191,7 +191,7 @@ export const FUNCTIONAL_REQUIREMENTS = [
   { id: "RF-09", title: "Perfil, Direcciones y Tracking", detail: "Gestión de direcciones de envío (1:N), historial privado de compras y comprobante imprimible `/pedidos/[id]`." },
   { id: "RF-10", title: "Reseñas Verificadas", detail: "Publicación de calificaciones (1–5 estrellas) y comentarios por producto con actualización de promedio." },
   { id: "RF-11", title: "Panel Administrativo CRUD", detail: "Ruta protegida por rol admin con KPIs, ventas por categoría, alertas de stock bajo, gestión de órdenes y CRUD productos/SKU." },
-  { id: "RF-12", title: "Apartado Ingeniería del Proyecto", detail: "Documentación interactiva viva integrada en `/ingenieria` con Scrum vs. Waterfall, cómo se construyó, RF/RNF y DER 3FN." },
+  { id: "RF-12", title: "Apartado Ingeniería y PDF en Vivo", detail: "Documentación viva integrada en /ingenieria con Scrum vs. Waterfall, RF/RNF, DER 3FN y generación dinámica del Informe PDF (/api/ingenieria/pdf) visualizable y descargable." },
 ];
 
 export const NON_FUNCTIONAL_REQUIREMENTS = [
@@ -229,9 +229,9 @@ export const HOW_IT_WAS_BUILT_STEPS = [
       "Historial y recibo imprimible `/pedidos/[id]`, Panel Admin CRUD `/admin` con KPIs en tiempo real y este módulo académico `/ingenieria`.",
   },
   {
-    phase: "Fase Final · QA Integral y Despliegue Cloud",
+    phase: "Fase Final · QA Integral, PDF Dinámico y Nube",
     summary:
-      "Verificación automatizada (`tsc`, ESLint, `npm test`, 12 bloques E2E en `qa-full-suite.mjs`), publicación en GitHub `@rgamercm`, PostgreSQL en Neon y Vercel (`https://kinetix-activewear.vercel.app`).",
+      "Verificación automatizada (`tsc`, ESLint, `npm test`, 12 bloques E2E en `qa-full-suite.mjs`), generador PDF dinámico (`/api/ingenieria/pdf`) visualizable/descargable desde `/ingenieria`, GitHub `@rgamercm`, Neon y Vercel (`https://kinetix-activewear.vercel.app`).",
   },
 ];
 
@@ -255,6 +255,11 @@ export const TEACHER_EVALUATION_GUIDE = [
     criterion: "Requerimientos & Diccionario 3FN (PGA Sem. 11)",
     where: "Pestañas Requerimientos y DER 3FN & Diccionario",
     verification: "Lista completa RF-01..12, RNF-01..05 y diagrama SVG interactivo con las 13 tablas PostgreSQL.",
+  },
+  {
+    criterion: "Informe PDF Oficial Actualizado en Vivo",
+    where: "Pestaña Informe PDF y /api/ingenieria/pdf",
+    verification: "Visualización embebida y descarga automática sincronizada con la última versión del código y BD.",
   },
   {
     criterion: "App Full-Stack Operativa en Internet",

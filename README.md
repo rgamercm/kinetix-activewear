@@ -16,6 +16,7 @@
 |---|---|
 | **Tienda E-Commerce en Producción** | https://kinetix-activewear.vercel.app |
 | **Sección "Ingeniería del Proyecto"** | https://kinetix-activewear.vercel.app/ingenieria |
+| **Informe Oficial PDF (Ver / Descargar en vivo)** | https://kinetix-activewear.vercel.app/api/ingenieria/pdf |
 | **Healthcheck PostgreSQL en Vivo** | https://kinetix-activewear.vercel.app/api/health |
 | **Repositorio GitHub** | https://github.com/rgamercm/kinetix-activewear |
 
@@ -75,6 +76,7 @@ El paradigma **Ágil** engloba marcos de trabajo iterativos (Scrum, Kanban, XP),
 | **Especificación RF-01..12 / RNF-01..05 (Sem. 11)** | `/ingenieria` → pestaña **Requerimientos (RF & RNF)** |
 | **DER 3FN y Diccionario de 13 Tablas (Sem. 11)** | `/ingenieria` → pestaña **DER 3FN & Diccionario** (SVG interactivo) |
 | **Cómo se construyó paso a paso y Backlog Scrum** | `/ingenieria` → pestaña **Cómo se Hizo & Sprints** |
+| **Informe PDF sincronizado automáticamente** | `/ingenieria` → pestaña **Informe PDF (Ver / Descargar)** y `/api/ingenieria/pdf` |
 | **E-Commerce + Pasarela + CRUD en la nube** | Tienda `/`, `/vip`, `/checkout`, `/admin` y `/api/health` |
 
 ### 🔑 Cuentas Demo (también disponibles con 1 clic en `/auth`)

@@ -94,6 +94,11 @@ async function main() {
       const html = await res.text();
       assert.ok(html.includes(needle), `Ruta ${route} no contiene texto esperado "${needle}"`);
     }
+    const pdfRes = await req(guest, "/api/ingenieria/pdf");
+    assert.equal(pdfRes.status, 200);
+    assert.ok((pdfRes.headers.get("content-type") || "").includes("application/pdf"));
+    const pdfBuf = Buffer.from(await pdfRes.arrayBuffer());
+    assert.equal(pdfBuf.subarray(0, 5).toString("ascii"), "%PDF-");
   });
 
   await check("QA-03", "RF-01/RF-02: Catálogo filtrable (categoría, género, talla, búsqueda, orden) y seguridad SQLi", async () => {

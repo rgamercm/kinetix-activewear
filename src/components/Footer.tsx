@@ -84,13 +84,21 @@ export function Footer() {
               <ShieldCheck className="w-3.5 h-3.5 text-[#C3F53C]" />
               Autor: Roger García (@rgamercm)
             </li>
-            <li className="pt-1">
+            <li className="pt-1 flex flex-col gap-1.5">
               <Link
                 href="/ingenieria"
                 className="inline-flex items-center gap-1.5 text-[#C3F53C] font-semibold hover:underline"
               >
                 Abrir Documentación e Ingeniería →
               </Link>
+              <a
+                href="/api/ingenieria/pdf"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-slate-300 font-semibold hover:text-[#C3F53C] hover:underline"
+              >
+                Ver / Descargar Informe PDF Oficial →
+              </a>
             </li>
           </ul>
         </div>
