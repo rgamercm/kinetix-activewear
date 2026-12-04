@@ -10,6 +10,29 @@ import React, {
 import type { CartSummaryDTO } from "@/lib/domain";
 import { DEFAULT_REF_RATE_VES } from "@/lib/pricing";
 
+export type CurrencyMode = "usd" | "usd_ves" | "ves";
+
+export interface BcvRateClientInfo {
+  tasaVes: number;
+  fuente: string;
+  fechaActualizacion: string;
+  esEnVivo: boolean;
+}
+
+export interface PendingVipSummary {
+  id: number;
+  plan: string;
+  precio_usd: string | number;
+  estado: string;
+  metodo_pago: string;
+  referencia_pago: string;
+  banco: string | null;
+  moneda_local: string;
+  monto_local: string | number | null;
+  tasa_bcv: string | number | null;
+  fecha_inicio: string;
+}
+
 export interface AuthUser {
   id: number;
   nombre: string;
@@ -23,6 +46,7 @@ export interface AuthUser {
     envio_gratis: boolean;
     fecha_fin: string;
   } | null;
+  pendingVip?: PendingVipSummary | null;
 }
 
 interface ToastMessage {
@@ -39,6 +63,11 @@ interface StoreContextValue {
   setCartOpen: (open: boolean) => void;
   couponCode: string;
   setCouponCode: (code: string) => void;
+  currencyMode: CurrencyMode;
+  setCurrencyMode: (mode: CurrencyMode) => void;
+  cycleCurrencyMode: () => void;
+  bcvRate: number;
+  bcvInfo: BcvRateClientInfo;
   showVes: boolean;
   setShowVes: (v: boolean) => void;
   formatPrice: (usd: number) => string;
@@ -59,8 +88,42 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartSummaryDTO | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [couponCode, setCouponCode] = useState("");
-  const [showVes, setShowVes] = useState(false);
+  const [currencyMode, setCurrencyModeState] = useState<CurrencyMode>("usd");
+  const [bcvInfo, setBcvInfo] = useState<BcvRateClientInfo>({
+    tasaVes: DEFAULT_REF_RATE_VES,
+    fuente: "Referencia BCV",
+    fechaActualizacion: "",
+    esEnVivo: false,
+  });
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  const setCurrencyMode = useCallback((mode: CurrencyMode) => {
+    setCurrencyModeState(mode);
+    try {
+      window.localStorage.setItem("kinetix_currency_mode", mode);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const cycleCurrencyMode = useCallback(() => {
+    setCurrencyModeState((prev) => {
+      const next: CurrencyMode =
+        prev === "usd" ? "usd_ves" : prev === "usd_ves" ? "ves" : "usd";
+      try {
+        window.localStorage.setItem("kinetix_currency_mode", next);
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const showVes = currencyMode !== "usd";
+  const setShowVes = useCallback(
+    (v: boolean) => setCurrencyMode(v ? "usd_ves" : "usd"),
+    [setCurrencyMode]
+  );
 
   const notify = useCallback((text: string, type: "ok" | "err" = "ok") => {
     const id = Date.now() + Math.floor(Math.random() * 1000);
@@ -107,6 +170,36 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      try {
+        const savedMode = window.localStorage.getItem("kinetix_currency_mode");
+        if (
+          savedMode === "usd" ||
+          savedMode === "usd_ves" ||
+          savedMode === "ves"
+        ) {
+          setCurrencyModeState(savedMode);
+        }
+      } catch {
+        // ignore storage errors
+      }
+    });
+
+    fetch("/api/tasa-bcv", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && typeof data.tasaVes === "number") {
+          setBcvInfo({
+            tasaVes: data.tasaVes,
+            fuente: String(data.fuente ?? "BCV Oficial"),
+            fechaActualizacion: String(data.fechaActualizacion ?? ""),
+            esEnVivo: Boolean(data.esEnVivo),
+          });
+        }
+      })
+      .catch(() => {});
+
     fetch("/api/auth/me", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : { user: null }))
       .then((data) => {
@@ -198,15 +291,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const formatPrice = useCallback(
     (usd: number) => {
-      const formattedUsd = `$${Number(usd).toFixed(2)}`;
-      if (!showVes) return formattedUsd;
-      const ves = (Number(usd) * DEFAULT_REF_RATE_VES).toLocaleString("es-VE", {
+      const amount = Number(usd) || 0;
+      const formattedUsd = `$${amount.toFixed(2)}`;
+      if (currencyMode === "usd") return formattedUsd;
+      const ves = (amount * bcvInfo.tasaVes).toLocaleString("es-VE", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
-      return `${formattedUsd} (Bs. ${ves})`;
+      if (currencyMode === "ves") return `Bs. ${ves}`;
+      return `${formattedUsd} · Bs. ${ves}`;
     },
-    [showVes]
+    [currencyMode, bcvInfo.tasaVes]
   );
 
   return (
@@ -219,6 +314,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setCartOpen,
         couponCode,
         setCouponCode,
+        currencyMode,
+        setCurrencyMode,
+        cycleCurrencyMode,
+        bcvRate: bcvInfo.tasaVes,
+        bcvInfo,
         showVes,
         setShowVes,
         formatPrice,

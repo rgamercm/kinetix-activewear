@@ -120,28 +120,28 @@ export const STRUCTURED_PROPOSAL = {
       name: "Suscripción Club Kinetix VIP",
       route: "/vip",
       detail:
-        "Planes Mensual ($14.99) y Trimestral ($39.99) registrados en PostgreSQL que activan automáticamente 15% OFF permanente y envío gratuito sin monto mínimo.",
+        "Planes Mensual ($14.99) y Trimestral ($39.99) en PostgreSQL que aplican 15% OFF + envío gratis. Activación inmediata con Tarjeta (Luhn) y en revisión Admin para Pago Móvil, Transferencia o USDT.",
     },
     {
       code: "KA-300",
       name: "Carrito Persistente & Pasarela Multi-método",
-      route: "/checkout · /pedidos/[id]",
+      route: "/checkout · /pedidos/[id] · /api/tasa-bcv",
       detail:
-        "Carrito sincronizado en BD (fusión invitado → usuario al autenticar), motor de cupones (KINETIX10, FIT20, BIENVENIDO5), transacciones ACID que descuentan stock sin sobreventa y recibo imprimible.",
+        "Carrito sincronizado en BD (fusión invitado → usuario), tasa oficial BCV diaria en vivo, cupones, transacciones ACID con devolución atómica de stock al rechazar/cancelar y recibo imprimible.",
     },
     {
       code: "KA-400",
       name: "Identidad, Perfil y Seguimiento",
       route: "/auth · /perfil",
       detail:
-        "Registro e inicio de sesión con scrypt + JWT HttpOnly, libreta de direcciones (1:N), estado de membresía VIP y línea de tiempo en vivo del pedido.",
+        "Registro e inicio de sesión con scrypt + JWT HttpOnly, libreta de direcciones (1:N), estado de membresía VIP (activa/en revisión) y línea de tiempo en vivo del pedido.",
     },
     {
       code: "KA-500",
-      name: "Panel Administrativo CRUD",
-      route: "/admin",
+      name: "Panel Administrativo CRUD & Conciliación",
+      route: "/admin · /api/admin/suscripciones",
       detail:
-        "Acceso exclusivo rol admin: dashboard KPIs (ingresos, pedidos, VIPs, ventas por categoría, alertas de stock ≤ 10), creación/edición de productos + SKUs y actualización de estado de órdenes/pagos.",
+        "Acceso exclusivo rol admin: KPIs en vivo, bandeja de conciliación para aprobar o rechazar pagos (Pago Móvil/Transf./USDT) y membresías VIP pendientes con reversión automática de stock, más CRUD de productos/SKUs.",
     },
     {
       code: "KA-600",
@@ -156,41 +156,41 @@ export const STRUCTURED_PROPOSAL = {
       method: "Tarjeta de Crédito / Débito (Simulada)",
       validation: "Algoritmo de Luhn + fecha MM/AA vigente + CVV 3–4 dígitos",
       behavior:
-        "Autoriza al instante (`aprobado` / `pagado`), almacena solo los últimos 4 dígitos y genera código AUTH.",
+        "Único canal con aprobación instantánea (`aprobado` / `pagado` en órdenes y `activa` al instante en Club VIP), guarda últimos 4 dígitos y genera AUTH.",
     },
     {
-      method: "Pago Móvil (Bolívares VES)",
-      validation: "Banco emisor, teléfono válido y referencia ≥ 6 dígitos",
+      method: "Pago Móvil (Bolívares VES · BCV en Vivo)",
+      validation: "Banco emisor, teléfono venezolano válido y referencia ≥ 6 dígitos",
       behavior:
-        "Calcula monto equivalente en Bs. a tasa referencial y registra pago instantáneo en `moneda_local = VES`.",
+        "Calcula el monto exacto en Bs. usando `/api/tasa-bcv` del día y crea la orden (`pendiente`) o VIP (`pendiente`) con pago `verificando` hasta que Administración lo apruebe o rechace.",
     },
     {
       method: "Transferencia Bancaria",
-      validation: "Banco origen, titular y número de comprobante",
+      validation: "Banco origen y número de comprobante",
       behavior:
-        "Crea la orden en estado `pendiente` y pago `verificando` hasta que el administrador la apruebe en `/admin`.",
+        "Crea la orden o solicitud VIP en estado `pendiente` y pago `verificando` hasta conciliación del administrador en `/admin`.",
     },
     {
-      method: "Cripto Billetera (USDT TRC20)",
-      validation: "Hash de transacción / referencia de red TRC20",
+      method: "Cripto Billetera (USDT TRC20/BEP20)",
+      validation: "Hash TxID / referencia de red",
       behavior:
-        "Liquida en `USDT` registrando red y comprobante JSON en tabla `pagos`.",
+        "Registra el pago en `USDT` como `verificando` (`pendiente`) hasta validación del TxID en `/admin`.",
     },
   ],
 };
 
 export const FUNCTIONAL_REQUIREMENTS = [
-  { id: "RF-01", title: "Gestión de Catálogo", detail: "Listar productos activos con búsqueda textual, filtro por categoría, género, talla y ordenamiento." },
+  { id: "RF-01", title: "Gestión de Catálogo", detail: "Listar productos activos con búsqueda textual, filtro por categoría, género, talla, ordenamiento y selector de moneda USD / USD+Bs / Bs." },
   { id: "RF-02", title: "Variantes SKU y Stock Real", detail: "Cada producto gestiona variantes (talla, color, SKU, stock) impidiendo agregar o comprar más unidades que las disponibles." },
   { id: "RF-03", title: "Registro y Autenticación Segura", detail: "Registro y login con contraseña hasheada (scrypt + salt), cookie JWT HttpOnly y cierre de sesión." },
   { id: "RF-04", title: "Carrito Persistente + Fusión", detail: "CRUD de ítems sincronizado en PostgreSQL con fusión automática de carrito invitado al iniciar sesión o registrarse." },
-  { id: "RF-05", title: "Cupones y Descuento VIP", detail: "Validación server-side de cupones (porcentaje/fijo, mínimo de compra) más 15% OFF y envío gratis automático para Club VIP." },
-  { id: "RF-06", title: "Checkout Transaccional ACID", detail: "Verificación de stock, reserva/descuento atómico en `variantes_sku` y creación simultánea de pedido y líneas históricas." },
-  { id: "RF-07", title: "Pasarela Multi-método", detail: "Procesamiento validado en servidor para Tarjeta (Luhn), Pago Móvil (VES), Transferencia y USDT con registro en `pagos`." },
-  { id: "RF-08", title: "Gestión de Suscripción VIP", detail: "Activación, consulta y cancelación de membresía mensual o trimestral Club Kinetix desde `/vip`." },
-  { id: "RF-09", title: "Perfil, Direcciones y Tracking", detail: "Gestión de direcciones de envío (1:N), historial privado de compras y comprobante imprimible `/pedidos/[id]`." },
+  { id: "RF-05", title: "Cupones y Descuento VIP", detail: "Validación server-side de cupones (porcentaje/fijo, mínimo de compra) más 15% OFF y envío gratis automático para Club VIP activo." },
+  { id: "RF-06", title: "Checkout ACID y Reversión de Stock", detail: "Reserva y descuento atómico en `variantes_sku` al crear pedido, y devolución automática e idempotente del stock (`stock_devuelto`) si Administración rechaza o cancela." },
+  { id: "RF-07", title: "Pasarela Multi-método & Tasa BCV", detail: "Procesamiento validado en servidor para Tarjeta Luhn (inmediata) vs Pago Móvil con tasa BCV oficial diaria (`/api/tasa-bcv`), Transferencia y USDT (en revisión Admin)." },
+  { id: "RF-08", title: "Gestión de Suscripción VIP", detail: "Activación inmediata con Tarjeta y diferida (`pendiente`) para Pago Móvil/Transf./USDT hasta aprobación Admin en `/vip` y `/admin`." },
+  { id: "RF-09", title: "Perfil, Direcciones y Tracking", detail: "Gestión de direcciones de envío (1:N), historial privado de compras y comprobante imprimible `/pedidos/[id]` con detalle de tasa BCV." },
   { id: "RF-10", title: "Reseñas Verificadas", detail: "Publicación de calificaciones (1–5 estrellas) y comentarios por producto con actualización de promedio." },
-  { id: "RF-11", title: "Panel Administrativo CRUD", detail: "Ruta protegida por rol admin con KPIs, ventas por categoría, alertas de stock bajo, gestión de órdenes y CRUD productos/SKU." },
+  { id: "RF-11", title: "Panel Administrativo CRUD & Conciliación", detail: "Ruta protegida por rol admin con KPIs, bandeja de conciliación de pagos/VIP pendientes, devolución de stock al rechazar y CRUD productos/SKU." },
   { id: "RF-12", title: "Apartado Ingeniería y PDF en Vivo", detail: "Documentación viva integrada en /ingenieria con Scrum vs. Waterfall, RF/RNF, DER 3FN y generación dinámica del Informe PDF (/api/ingenieria/pdf) visualizable y descargable." },
 ];
 
@@ -226,12 +226,17 @@ export const HOW_IT_WAS_BUILT_STEPS = [
   {
     phase: "Sprint 3 · Admin, Perfil e Ingeniería",
     summary:
-      "Historial y recibo imprimible `/pedidos/[id]`, Panel Admin CRUD `/admin` con KPIs en tiempo real y este módulo académico `/ingenieria`.",
+      "Historial y recibo imprimible `/pedidos/[id]`, Panel Admin CRUD `/admin` con KPIs en tiempo real y módulo académico `/ingenieria`.",
+  },
+  {
+    phase: "Sprint 4 · Tasa BCV, Conciliación y UX",
+    summary:
+      "Rediseño superior con tasa BCV diaria oficial (`/api/tasa-bcv`), selector `USD / USD+Bs / Bs`, revisión Admin de pagos/VIP no-tarjeta y devolución atómica de stock al rechazar o cancelar.",
   },
   {
     phase: "Fase Final · QA Integral, PDF Dinámico y Nube",
     summary:
-      "Verificación automatizada (`tsc`, ESLint, `npm test`, 12 bloques E2E en `qa-full-suite.mjs`), generador PDF dinámico (`/api/ingenieria/pdf`) visualizable/descargable desde `/ingenieria`, GitHub `@rgamercm`, Neon y Vercel (`https://kinetix-activewear.vercel.app`).",
+      "Verificación automatizada (`tsc`, ESLint, `npm test` 7/7, 12 bloques E2E en `qa-full-suite.mjs`), PDF dinámico (`/api/ingenieria/pdf`) en `/ingenieria`, GitHub `@rgamercm`, Neon y Vercel (`https://kinetix-activewear.vercel.app`).",
   },
 ];
 
@@ -335,8 +340,26 @@ export const SCRUM_SPRINT_BACKLOG = [
       },
       {
         id: "HU-09",
-        title: "Sección discreta Ingeniería del Proyecto (Scrum, DER 3FN y DD)",
+        title: "Sección discreta Ingeniería del Proyecto (Scrum, DER 3FN, DD y PDF)",
         pts: 3,
+        status: "Completado",
+      },
+    ],
+  },
+  {
+    sprint: "Sprint 4",
+    goal: "Tasa BCV en Vivo, Conciliación Admin y Reversión de Stock",
+    items: [
+      {
+        id: "HU-10",
+        title: "Top Bar rediseñada con tasa oficial BCV diaria (/api/tasa-bcv) y selector USD / USD+Bs / Bs.",
+        pts: 5,
+        status: "Completado",
+      },
+      {
+        id: "HU-11",
+        title: "Bandeja Admin de conciliación (Pago Móvil/Transf./USDT y VIP diferido) con reversión atómica de stock",
+        pts: 8,
         status: "Completado",
       },
     ],
@@ -395,9 +418,14 @@ export const DATA_DICTIONARY_TABLES: TableDef[] = [
       { name: "precio_usd", type: "NUMERIC(10,2)", constraints: "NOT NULL", description: "Tarifa pagada" },
       { name: "descuento_pct", type: "INTEGER", constraints: "DEFAULT 15", description: "% descuento automático" },
       { name: "envio_gratis", type: "BOOLEAN", constraints: "DEFAULT TRUE", description: "Exoneración de flete" },
-      { name: "estado", type: "VARCHAR(20)", constraints: "CHECK ('activa','cancelada')", description: "Vigencia" },
+      { name: "estado", type: "VARCHAR(20)", constraints: "CHECK ('pendiente','activa','cancelada','rechazada')", description: "Vigencia o revisión Admin" },
       { name: "metodo_pago", type: "VARCHAR(40)", constraints: "NOT NULL", description: "Medio de afiliación" },
       { name: "referencia_pago", type: "VARCHAR(80)", constraints: "NOT NULL", description: "Comprobante VIP" },
+      { name: "banco", type: "VARCHAR(80)", constraints: "NULLABLE", description: "Banco reporte pago" },
+      { name: "moneda_local", type: "VARCHAR(10)", constraints: "DEFAULT 'USD'", description: "USD / VES / USDT" },
+      { name: "monto_local", type: "NUMERIC(12,2)", constraints: "NULLABLE", description: "Monto convertido Bs." },
+      { name: "tasa_bcv", type: "NUMERIC(12,4)", constraints: "NULLABLE", description: "Tasa BCV del día" },
+      { name: "comprobante_json", type: "JSONB", constraints: "DEFAULT '{}'", description: "Metadatos verificación" },
       { name: "fecha_inicio", type: "TIMESTAMPTZ", constraints: "DEFAULT NOW()", description: "Inicio del ciclo" },
       { name: "fecha_fin", type: "TIMESTAMPTZ", constraints: "NOT NULL", description: "Expiración del ciclo" },
     ],
@@ -536,6 +564,7 @@ export const DATA_DICTIONARY_TABLES: TableDef[] = [
       { name: "envio_usd", type: "NUMERIC(10,2)", constraints: "DEFAULT 0", description: "Costo de envío" },
       { name: "total_usd", type: "NUMERIC(10,2)", constraints: "NOT NULL", description: "Total liquidado" },
       { name: "estado", type: "VARCHAR(30)", constraints: "CHECK 6 estados", description: "Ciclo logístico" },
+      { name: "stock_devuelto", type: "BOOLEAN", constraints: "DEFAULT FALSE", description: "Control idempotente reintegro SKU" },
       { name: "creado_en", type: "TIMESTAMPTZ", constraints: "DEFAULT NOW()", description: "Fecha de compra" },
     ],
   },

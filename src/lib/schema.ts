@@ -61,9 +61,14 @@ CREATE TABLE IF NOT EXISTS suscripciones_vip (
   precio_usd NUMERIC(10,2) NOT NULL,
   descuento_pct INTEGER NOT NULL DEFAULT 15,
   envio_gratis BOOLEAN NOT NULL DEFAULT TRUE,
-  estado VARCHAR(20) NOT NULL DEFAULT 'activa' CHECK (estado IN ('activa', 'cancelada')),
+  estado VARCHAR(20) NOT NULL DEFAULT 'activa' CHECK (estado IN ('pendiente', 'activa', 'cancelada', 'rechazada')),
   metodo_pago VARCHAR(40) NOT NULL,
   referencia_pago VARCHAR(80) NOT NULL,
+  banco VARCHAR(80),
+  moneda_local VARCHAR(10) NOT NULL DEFAULT 'USD',
+  monto_local NUMERIC(12,2),
+  tasa_bcv NUMERIC(12,4),
+  comprobante_json JSONB NOT NULL DEFAULT '{}'::jsonb,
   fecha_inicio TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_fin TIMESTAMPTZ NOT NULL
 );
@@ -106,6 +111,7 @@ CREATE TABLE IF NOT EXISTS pedidos (
   envio_usd NUMERIC(10,2) NOT NULL DEFAULT 0,
   total_usd NUMERIC(10,2) NOT NULL,
   estado VARCHAR(30) NOT NULL DEFAULT 'pagado' CHECK (estado IN ('pendiente', 'pagado', 'preparando', 'enviado', 'entregado', 'cancelado')),
+  stock_devuelto BOOLEAN NOT NULL DEFAULT FALSE,
   creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -152,4 +158,13 @@ CREATE INDEX IF NOT EXISTS idx_variantes_producto ON variantes_sku(producto_id);
 CREATE INDEX IF NOT EXISTS idx_pedidos_usuario ON pedidos(usuario_id);
 CREATE INDEX IF NOT EXISTS idx_suscripciones_usuario ON suscripciones_vip(usuario_id);
 CREATE INDEX IF NOT EXISTS idx_resenas_producto ON resenas(producto_id);
+
+ALTER TABLE suscripciones_vip DROP CONSTRAINT IF EXISTS suscripciones_vip_estado_check;
+ALTER TABLE suscripciones_vip ADD CONSTRAINT suscripciones_vip_estado_check CHECK (estado IN ('pendiente', 'activa', 'cancelada', 'rechazada'));
+ALTER TABLE suscripciones_vip ADD COLUMN IF NOT EXISTS banco VARCHAR(80);
+ALTER TABLE suscripciones_vip ADD COLUMN IF NOT EXISTS moneda_local VARCHAR(10) NOT NULL DEFAULT 'USD';
+ALTER TABLE suscripciones_vip ADD COLUMN IF NOT EXISTS monto_local NUMERIC(12,2);
+ALTER TABLE suscripciones_vip ADD COLUMN IF NOT EXISTS tasa_bcv NUMERIC(12,4);
+ALTER TABLE suscripciones_vip ADD COLUMN IF NOT EXISTS comprobante_json JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE pedidos ADD COLUMN IF NOT EXISTS stock_devuelto BOOLEAN NOT NULL DEFAULT FALSE;
 `;

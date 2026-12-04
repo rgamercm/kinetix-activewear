@@ -11,6 +11,7 @@ import {
   validatePaymentInput,
   type PaymentInput,
 } from "@/lib/payment-validation";
+import { getOfficialBcvRate } from "@/lib/bcv";
 import { jsonError, requireUser } from "@/lib/api-helpers";
 
 export async function POST(req: NextRequest) {
@@ -94,6 +95,9 @@ export async function POST(req: NextRequest) {
     } else {
       return jsonError("Selecciona o ingresa una dirección de envío.");
     }
+
+    // Obtener tasa BCV oficial fuera de la transacción de base de datos
+    const bcv = await getOfficialBcvRate();
 
     const result = await transaction(async (tx) => {
       if (!direccionId && direccionSnapshot) {
@@ -185,7 +189,8 @@ export async function POST(req: NextRequest) {
 
       const paymentCheck = validatePaymentInput(
         body.pago as PaymentInput,
-        totals.totalUsd
+        totals.totalUsd,
+        bcv.tasaVes
       );
       if (!paymentCheck.ok) {
         throw new Error(paymentCheck.error);
@@ -261,6 +266,9 @@ export async function POST(req: NextRequest) {
           paymentCheck.data.estadoPago,
           JSON.stringify({
             ...paymentCheck.data.comprobanteJson,
+            tasaBcv: bcv.tasaVes,
+            fuenteBcv: bcv.fuente,
+            fechaBcv: bcv.fechaActualizacion,
             codigo_orden: codigoOrden,
           }),
         ]

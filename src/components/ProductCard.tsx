@@ -135,7 +135,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
                   {formatPrice(product.precioUsd)}
                 </span>
                 <span className="text-[11px] text-emerald-700 font-semibold">
-                  ${vipPrice.toFixed(2)} con Club VIP
+                  {formatPrice(vipPrice)} con Club VIP
                 </span>
               </div>
             )}

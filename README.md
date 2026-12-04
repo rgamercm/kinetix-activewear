@@ -43,8 +43,8 @@ El paradigma **Ágil** engloba marcos de trabajo iterativos (Scrum, Kanban, XP),
 
 | Criterio | **Scrum (Ágil) — Aplicado** | **Waterfall (Cascada)** |
 |---|---|---|
-| **Flujo de trabajo** | Iterativo e incremental en **3 Sprints** | Lineal por fases cerradas secuenciales |
-| **Requisitos** | Product Backlog priorizable (`HU-01`–`HU-09`) | Congelados desde el inicio en ERS estático |
+| **Flujo de trabajo** | Iterativo e incremental en **4 Sprints** | Lineal por fases cerradas secuenciales |
+| **Requisitos** | Product Backlog priorizable (`HU-01`–`HU-11`) | Congelados desde el inicio en ERS estático |
 | **Primera entrega usable** | Temprana (al cerrar Sprint 1 ya existe catálogo y BD) | Tardía (hasta culminar pruebas globales) |
 | **Mitigación de riesgos** | Validación temprana de PostgreSQL, carrito y checkout | Riesgos de integración aparecen al final |
 | **¿Cuándo usar cada una?** | E-commerce, apps web/móviles, UX evolutiva y pasarelas | Software aeroespacial, médico o bancario contractual rígido |
@@ -62,8 +62,9 @@ El paradigma **Ágil** engloba marcos de trabajo iterativos (Scrum, Kanban, XP),
 2. **Fase 2 — Estudio de Viabilidad (6 Dimensiones) y Diseño 3FN:** Validación Técnica, Económica (`$0 USD` en stack gratuito), Mercado, Legal (pasarela simulada sin guardar CVV, `scrypt` + JWT `HttpOnly`), Operativa y Temporal. Diseño del **DER con 13 tablas normalizadas en 3FN** y especificación `RF-01`–`RF-12` / `RNF-01`–`RNF-05`.
 3. **Sprint 1 — Storefront, Catálogo Filtrable y Ficha SKU (`HU-01`, `HU-02`):** Catálogo público `/` con búsqueda en vivo, filtros combinados (categoría, género, talla, orden), conmutador `USD / Bs.`, assets locales en `public/products/` y ficha `/producto/[slug]` con disponibilidad real por variante y reseñas.
 4. **Sprint 2 — Identidad, Carrito BD, Club VIP y Pasarela Multi-método (`HU-03`–`HU-06`):** Registro/login JWT en cookies `HttpOnly` con fusión automática de carrito invitado; suscripción **Club Kinetix VIP** (`-15%` + envío gratis); motor de cupones; y checkout ACID con 4 métodos de pago (**Tarjeta** validada con **Luhn**, **Pago Móvil** en `VES`, **Transferencia** y **USDT**).
-5. **Sprint 3 — Perfil, Comprobantes, Panel Admin e Ingeniería (`HU-07`–`HU-09`):** Libreta de direcciones e historial `/perfil`, recibo imprimible `/pedidos/[id]`, Panel Admin `/admin` (KPIs, ventas por categoría, alertas de stock ≤ 10, CRUD de productos/SKU y gestión de órdenes) y apartado discreto `/ingenieria`.
-6. **Fase Final — QA Automatizado, Navegador Real y Despliegue Cloud ($0 USD):** Endurecimiento serverless (`pg_advisory_xact_lock` para cold-starts concurrentes, cookies `Secure` en HTTPS), batería completa de pruebas y publicación conectando **GitHub** + **Neon PostgreSQL (`us-east-1` pooled)** + **Vercel**.
+5. **Sprint 3 — Perfil, Comprobantes, Panel Admin, Ingeniería e Informe PDF (`HU-07`–`HU-09`):** Libreta de direcciones e historial `/perfil`, recibo imprimible `/pedidos/[id]`, Panel Admin `/admin`, apartado `/ingenieria` y generador PDF dinámico `/api/ingenieria/pdf` sincronizado en cada entrega.
+6. **Sprint 4 — Tasa BCV en Vivo, Selector Moneda y Conciliación Admin (`HU-10`–`HU-11`):** Barra superior limpia con tasa oficial BCV diaria (`/api/tasa-bcv`), selector `[USD | USD+Bs | Bs]`, aprobación instantánea exclusiva para **Tarjeta** (órdenes y VIP), estado `pendiente`/`verificando` para **Pago Móvil/Transf./USDT**, bandeja de conciliación en `/admin` (`/api/admin/suscripciones`) y reintegro idempotente de stock (`stock_devuelto`) al rechazar o cancelar.
+7. **Fase Final — QA Automatizado, Navegador Real y Despliegue Cloud ($0 USD):** Endurecimiento serverless (`pg_advisory_xact_lock` para cold-starts concurrentes, cookies `Secure` en HTTPS), batería completa de pruebas y publicación conectando **GitHub** + **Neon PostgreSQL (`us-east-1` pooled)** + **Vercel**.
 
 ---
 
@@ -94,7 +95,7 @@ El paradigma **Ágil** engloba marcos de trabajo iterativos (Scrum, Kanban, XP),
 ## 🏗️ 5. Arquitectura y Base de Datos PostgreSQL (13 Tablas en 3FN)
 
 1. **Capa de Presentación:** Next.js 16 App Router (React 19 + Tailwind CSS v4).
-2. **Capa de Lógica de Negocio / API REST:** Route Handlers (`/api/productos`, `/api/carrito`, `/api/checkout`, `/api/suscripcion`, `/api/pedidos`, `/api/admin/resumen`, `/api/resenas`, `/api/auth/*`, `/api/health`).
+2. **Capa de Lógica de Negocio / API REST:** Route Handlers (`/api/productos`, `/api/carrito`, `/api/checkout`, `/api/tasa-bcv`, `/api/suscripcion`, `/api/pedidos`, `/api/admin/resumen`, `/api/admin/suscripciones`, `/api/resenas`, `/api/auth/*`, `/api/ingenieria/pdf`, `/api/health`).
 3. **Capa de Acceso a Datos Dual (`src/lib/db.ts`):**
    - **Producción (Nube):** `pg` conectado a **Neon PostgreSQL** (`DATABASE_URL` con pooling y `sslmode=require`).
    - **Local sin Docker:** `@electric-sql/pglite` embebido en `.pgdata/` con autoinicialización de las 13 tablas (`usuarios`, `direcciones`, `categorias`, `productos`, `variantes_sku`, `suscripciones_vip`, `cupones`, `carritos`, `carrito_items`, `pedidos`, `pedido_items`, `pagos`, `resenas`).
@@ -111,7 +112,7 @@ npm run dev
 ### Batería de Calidad Ejecutada
 - `npx tsc --noEmit` → Tipado estricto TypeScript (`0` errores).
 - `npm run lint` → ESLint + Next.js (`0` errores).
-- `npm test` → Pruebas unitarias (`pricing`, `Luhn`, `scrypt/JWT`) e inicialización de 13 tablas PostgreSQL (`5/5` aprobadas).
-- `npm run build` → Build de producción Next.js 16 Turbopack.
-- `node scripts/qa-full-suite.mjs` → Suite HTTP/BD de **12 bloques E2E** (SSR, filtros, SQLi, fusión de carrito, cupones, VIP alta/baja, validaciones negativas de pago, checkout por los 4 métodos con descuento real de stock, RBAC `401`/`403` y CRUD Admin).
+- `npm test` → Pruebas unitarias (`pricing`, `Luhn`, `scrypt/JWT`, `PDF`, `BCV/pasarela`) e inicialización de 13 tablas PostgreSQL (`7/7` aprobadas).
+- `npm run build` → Build de producción Next.js 16 Turbopack + `pdf:sync`.
+- `node scripts/qa-full-suite.mjs` → Suite HTTP/BD de **12 bloques E2E** (SSR, filtros, SQLi, fusión carrito, cupones, `/api/tasa-bcv`, VIP Tarjeta instantánea vs Pago Móvil pendiente Admin, Luhn inválido/expirado/CVV, checkout multi-método + rechazo con reversión de stock, RBAC `401`/`403` y CRUD Admin).
 - **Verificación en producción (`https://kinetix-activewear.vercel.app`):** `/api/health` confirma `"PostgreSQL Cloud (pg / Neon-Supabase)"`, navegador real (`1280x800` y `390x844`) con `0` errores de consola ni HTTP `4xx`/`5xx`.

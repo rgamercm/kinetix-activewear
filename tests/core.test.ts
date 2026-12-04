@@ -4,6 +4,7 @@ import {
   calculateTotals,
   validateLuhn,
   generateOrderCode,
+  DEFAULT_REF_RATE_VES,
 } from "../src/lib/pricing";
 import {
   hashPassword,
@@ -12,6 +13,8 @@ import {
   verifySessionToken,
 } from "../src/lib/crypto-auth";
 import { buildOfficialReportPdf } from "../src/lib/pdf-report";
+import { getOfficialBcvRate } from "../src/lib/bcv";
+import { validatePaymentInput } from "../src/lib/payment-validation";
 
 test("Pricing: calcula subtotal, envío estándar y gratis >= $75", () => {
   const std = calculateTotals({
@@ -96,4 +99,60 @@ test("PDF Report: genera documento PDF oficial válido y multipágina desde dato
   assert.ok(bytes.byteLength > 10000);
   const header = Buffer.from(bytes.slice(0, 5)).toString("ascii");
   assert.equal(header, "%PDF-");
+});
+
+test("BCV y Pasarela: tasa BCV fallback y aprobación inmediata (Tarjeta) vs revisión Admin", async () => {
+  process.env.KINETIX_OFFLINE_BCV = "1";
+  const bcv = await getOfficialBcvRate();
+  assert.equal(bcv.tasaVes, DEFAULT_REF_RATE_VES);
+
+  const card = validatePaymentInput(
+    {
+      metodo: "tarjeta",
+      numeroTarjeta: "4532015112830366",
+      titular: "Ana Atleta",
+      expiracion: "12/29",
+      cvv: "842",
+    },
+    100,
+    bcv.tasaVes
+  );
+  assert.equal(card.ok, true);
+  if (card.ok) {
+    assert.equal(card.data.estadoPago, "aprobado");
+    assert.equal(card.data.monedaLocal, "USD");
+  }
+
+  const pm = validatePaymentInput(
+    {
+      metodo: "pago_movil",
+      banco: "Banesco (0134)",
+      telefonoPago: "04141112233",
+      referencia: "PM908877",
+    },
+    50,
+    935.48
+  );
+  assert.equal(pm.ok, true);
+  if (pm.ok) {
+    assert.equal(pm.data.estadoPago, "verificando");
+    assert.equal(pm.data.monedaLocal, "VES");
+    assert.equal(pm.data.montoLocal, 46774);
+    assert.equal(pm.data.comprobanteJson.tasaBcv, 935.48);
+  }
+
+  const usdt = validatePaymentInput(
+    {
+      metodo: "cripto_usdt",
+      redCripto: "TRC20",
+      referencia: "0x99a8b7c6d5e4",
+    },
+    25,
+    935.48
+  );
+  assert.equal(usdt.ok, true);
+  if (usdt.ok) {
+    assert.equal(usdt.data.estadoPago, "verificando");
+    assert.equal(usdt.data.monedaLocal, "USDT");
+  }
 });

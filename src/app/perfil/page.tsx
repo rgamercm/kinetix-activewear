@@ -170,6 +170,15 @@ export default function PerfilPage() {
                   {new Date(user.vip.fecha_fin).toLocaleDateString("es-VE")}
                 </p>
               </>
+            ) : user.pendingVip ? (
+              <>
+                <p className="text-lg font-black mt-1 text-amber-300">
+                  Membresía {user.pendingVip.plan} en Revisión
+                </p>
+                <p className="text-xs text-slate-300">
+                  Pago ({user.pendingVip.metodo_pago}) · Ref. {user.pendingVip.referencia_pago} esperando validación Admin.
+                </p>
+              </>
             ) : (
               <>
                 <p className="text-lg font-black mt-1">Sin suscripción activa</p>
@@ -224,7 +233,15 @@ export default function PerfilPage() {
                       </p>
                     </div>
                     <div className="text-right">
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase bg-slate-900 text-[#C3F53C]">
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase ${
+                          o.estado === "cancelado"
+                            ? "bg-rose-100 text-rose-800"
+                            : o.estado === "pendiente"
+                              ? "bg-amber-100 text-amber-900"
+                              : "bg-slate-900 text-[#C3F53C]"
+                        }`}
+                      >
                         {o.estado}
                       </span>
                       <p className="font-black text-sm text-slate-950 mt-1">

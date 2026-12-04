@@ -32,9 +32,14 @@ export interface ValidatedPayment {
 
 export function validatePaymentInput(
   input: PaymentInput,
-  totalUsd: number
+  totalUsd: number,
+  bcvRateVes = DEFAULT_REF_RATE_VES
 ): { ok: true; data: ValidatedPayment } | { ok: false; error: string } {
   const metodo = input.metodo;
+  const safeRate =
+    Number.isFinite(bcvRateVes) && bcvRateVes > 10
+      ? bcvRateVes
+      : DEFAULT_REF_RATE_VES;
 
   if (metodo === "tarjeta") {
     const digits = String(input.numeroTarjeta ?? "").replace(/\D/g, "");
@@ -107,7 +112,7 @@ export function validatePaymentInput(
       };
     }
 
-    const montoVes = round2(totalUsd * DEFAULT_REF_RATE_VES);
+    const montoVes = round2(totalUsd * safeRate);
     return {
       ok: true,
       data: {
@@ -115,14 +120,15 @@ export function validatePaymentInput(
         referencia: ref.toUpperCase(),
         ultimos4: tel.slice(-4),
         banco,
-        estadoPago: "aprobado",
+        estadoPago: "verificando",
         monedaLocal: "VES",
         montoLocal: montoVes,
         comprobanteJson: {
           banco,
           telefonoEmisor: tel,
           referencia: ref.toUpperCase(),
-          tasaReferencial: DEFAULT_REF_RATE_VES,
+          tasaBcv: safeRate,
+          tasaReferencial: safeRate,
           montoVes,
         },
       },
@@ -136,7 +142,10 @@ export function validatePaymentInput(
       return { ok: false, error: "Indica el banco de origen de la transferencia." };
     }
     if (ref.length < 6) {
-      return { ok: false, error: "Referencia de transferencia inválida (mínimo 6 caracteres)." };
+      return {
+        ok: false,
+        error: "Referencia de transferencia inválida (mínimo 6 caracteres).",
+      };
     }
     return {
       ok: true,
@@ -173,7 +182,7 @@ export function validatePaymentInput(
         referencia: ref,
         ultimos4: null,
         banco: `Binance / USDT (${red})`,
-        estadoPago: "aprobado",
+        estadoPago: "verificando",
         monedaLocal: "USDT",
         montoLocal: round2(totalUsd),
         comprobanteJson: {

@@ -184,7 +184,7 @@ export function ProductDetailClient({
                   </span>
                   <span className="text-xs font-bold text-emerald-700 inline-flex items-center gap-1 mt-0.5">
                     <Crown className="w-3.5 h-3.5 text-amber-500" />
-                    ${vipPrice.toFixed(2)} con Club Kinetix VIP (-15%)
+                    {formatPrice(vipPrice)} con Club Kinetix VIP (-15%)
                   </span>
                 </>
               )}

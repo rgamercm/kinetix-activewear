@@ -18,10 +18,22 @@ import { useStore } from "./StoreContext";
 
 export function Navbar() {
   const pathname = usePathname();
-  const { user, cart, setCartOpen, showVes, setShowVes, logout } = useStore();
+  const {
+    user,
+    cart,
+    setCartOpen,
+    currencyMode,
+    setCurrencyMode,
+    bcvInfo,
+    logout,
+  } = useStore();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const count = cart?.totalUnidades ?? 0;
+  const formattedBcv = bcvInfo.tasaVes.toLocaleString("es-VE", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
   const navLinkClass = (active: boolean) =>
     `px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
@@ -32,34 +44,62 @@ export function Navbar() {
 
   return (
     <header className="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
-      {/* Top Announcement Bar */}
-      <div className="bg-[#0B0F19] text-slate-200 text-xs py-1.5 px-4">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5">
-            <span className="inline-block w-2 h-2 rounded-full bg-[#C3F53C]" />
-            <span>
-              Envío gratis desde <strong>$75</strong> · Club Kinetix VIP:{" "}
-              <strong className="text-[#C3F53C]">15% OFF permanente</strong> +
-              envío prioritario
+      {/* Top Announcement & BCV Bar */}
+      <div className="bg-gradient-to-r from-[#0B0F19] via-[#131B2E] to-[#0B0F19] border-b border-slate-800/80 text-slate-200 text-xs py-2 px-4">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+          <p className="flex items-center gap-2 min-w-0">
+            <span className="inline-block w-2 h-2 rounded-full bg-[#C3F53C] shrink-0 shadow-[0_0_8px_#C3F53C]" />
+            <span className="truncate sm:whitespace-normal text-[11px] sm:text-xs">
+              Envío gratis desde <strong className="text-white">$75</strong> · Club VIP:{" "}
+              <strong className="text-[#C3F53C]">15% OFF permanente</strong> + envío prioritario
             </span>
           </p>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setShowVes(!showVes)}
-              className="text-[11px] font-mono px-2 py-0.5 rounded border border-slate-700 hover:border-[#C3F53C] text-slate-300 hover:text-[#C3F53C] transition-colors cursor-pointer"
-              title="Alternar conversión referencial en Bolívares"
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <span
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-slate-200"
+              title={`${bcvInfo.fuente}${bcvInfo.fechaActualizacion ? ` · Actualizado ${bcvInfo.fechaActualizacion.slice(0, 10)}` : ""}`}
             >
-              {showVes ? "Moneda: USD + Bs." : "Moneda: USD ($)"}
-            </button>
-            <Link
-              href="/ingenieria"
-              className="hidden sm:inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-[#C3F53C] transition-colors"
-              title="Documentación Scrum vs. Waterfall, DER y Diccionario de Datos"
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  bcvInfo.esEnVivo ? "bg-emerald-400" : "bg-amber-400"
+                }`}
+              />
+              BCV:{" "}
+              <strong className="text-[#C3F53C]">Bs. {formattedBcv}/$</strong>
+            </span>
+            <div
+              className="inline-flex items-center rounded-full bg-slate-900/90 border border-slate-700/80 p-0.5 text-[11px] font-mono"
+              role="group"
+              aria-label="Selector de moneda"
             >
-              <BookOpen className="w-3 h-3" />
-              Ingeniería del Proyecto
-            </Link>
+              {(
+                [
+                  { id: "usd", label: "USD" },
+                  { id: "usd_ves", label: "USD+Bs" },
+                  { id: "ves", label: "Bs" },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setCurrencyMode(m.id)}
+                  className={`px-2 py-0.5 rounded-full transition-colors cursor-pointer ${
+                    currencyMode === m.id
+                      ? "bg-[#C3F53C] text-slate-950 font-bold"
+                      : "text-slate-300 hover:text-white"
+                  }`}
+                  title={`Mostrar precios en ${
+                    m.id === "usd"
+                      ? "Dólares ($)"
+                      : m.id === "usd_ves"
+                        ? "Dólares + Bolívares (BCV)"
+                        : "Bolívares (BCV)"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>

@@ -31,7 +31,7 @@ export function round2(value: number): number {
 export const FREE_SHIPPING_THRESHOLD_USD = 75;
 export const STANDARD_SHIPPING_USD = 6.5;
 export const VIP_DISCOUNT_PCT = 15;
-export const DEFAULT_REF_RATE_VES = 46.5;
+export const DEFAULT_REF_RATE_VES = 935.48;
 
 export function calculateTotals(params: {
   items: CartCalcItem[];

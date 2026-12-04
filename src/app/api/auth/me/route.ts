@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { queryOne } from "@/lib/db";
 import { getSessionFromCookies } from "@/lib/auth";
-import { getActiveVipSubscription } from "@/lib/domain";
+import {
+  getActiveVipSubscription,
+  getPendingVipSubscription,
+} from "@/lib/domain";
 
 export async function GET() {
   const session = await getSessionFromCookies();
@@ -23,11 +26,15 @@ export async function GET() {
     return NextResponse.json({ user: null });
   }
 
-  const vip = await getActiveVipSubscription(user.id);
+  const [vip, pendingVip] = await Promise.all([
+    getActiveVipSubscription(user.id),
+    getPendingVipSubscription(user.id),
+  ]);
   return NextResponse.json({
     user: {
       ...user,
       vip,
+      pendingVip,
     },
   });
 }

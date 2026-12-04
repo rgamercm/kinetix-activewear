@@ -31,7 +31,7 @@ export function HomeClient({
   initialProducts: ProductDTO[];
   categories: CategoryItem[];
 }) {
-  const { user } = useStore();
+  const { user, formatPrice } = useStore();
   const [selectedCategory, setSelectedCategory] = useState("todas");
   const [selectedGender, setSelectedGender] = useState("Todos");
   const [selectedSize, setSelectedSize] = useState("Todas");
@@ -160,7 +160,7 @@ export function HomeClient({
               />
               <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950/90 to-transparent">
                 <p className="text-xs font-bold text-white">AeroDry Pro</p>
-                <p className="text-[11px] text-[#C3F53C] font-bold">$38.00</p>
+                <p className="text-[11px] text-[#C3F53C] font-bold">{formatPrice(38)}</p>
               </div>
             </Link>
 
@@ -175,7 +175,7 @@ export function HomeClient({
               />
               <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950/90 to-transparent">
                 <p className="text-xs font-bold text-white">Velocity 7&quot;</p>
-                <p className="text-[11px] text-[#C3F53C] font-bold">$42.00</p>
+                <p className="text-[11px] text-[#C3F53C] font-bold">{formatPrice(42)}</p>
               </div>
             </Link>
 
@@ -198,7 +198,7 @@ export function HomeClient({
                   </p>
                 </div>
                 <span className="px-2.5 py-1 rounded-lg bg-[#C3F53C] text-[#0B0F19] text-xs font-black">
-                  $68.00
+                  {formatPrice(68)}
                 </span>
               </div>
             </Link>

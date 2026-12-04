@@ -93,6 +93,34 @@ export async function getActiveVipSubscription(
   );
 }
 
+export async function getPendingVipSubscription(
+  userId: number | null | undefined,
+  executor?: QueryExecutor
+) {
+  if (!userId) return null;
+  const runOne = executor ? executor.queryOne.bind(executor) : queryOne;
+  return runOne<{
+    id: number;
+    plan: string;
+    precio_usd: string | number;
+    estado: string;
+    metodo_pago: string;
+    referencia_pago: string;
+    banco: string | null;
+    moneda_local: string;
+    monto_local: string | number | null;
+    tasa_bcv: string | number | null;
+    fecha_inicio: string;
+  }>(
+    `SELECT id, plan, precio_usd, estado, metodo_pago, referencia_pago, banco, moneda_local, monto_local, tasa_bcv, fecha_inicio
+     FROM suscripciones_vip
+     WHERE usuario_id = $1 AND estado = 'pendiente'
+     ORDER BY id DESC
+     LIMIT 1`,
+    [userId]
+  );
+}
+
 export async function getCategories() {
   return query<{
     id: number;

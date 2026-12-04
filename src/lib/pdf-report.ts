@@ -107,14 +107,14 @@ function drawScrumVsWaterfallDiagram(doc: jsPDF, startY: number): number {
   doc.setFontSize(9);
   doc.setTextColor(...C_PRIMARY);
   doc.text(
-    "COMPARATIVA VISUAL: SCRUM (3 SPRINTS INCREMENTALES) VS. WATERFALL (CASCADA)",
+    "COMPARATIVA VISUAL: SCRUM (4 SPRINTS INCREMENTALES) VS. WATERFALL (CASCADA)",
     105,
     y + 3,
     { align: "center" }
   );
 
   const boxY = y + 6;
-  const boxH = 58;
+  const boxH = 59;
 
   // Scrum box
   doc.setFillColor(240, 253, 244);
@@ -124,29 +124,30 @@ function drawScrumVsWaterfallDiagram(doc: jsPDF, startY: number): number {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.2);
   doc.setTextColor(...C_GREEN);
-  doc.text("SCRUM (ÁGIL) — METODOLOGÍA ELEGIDA", 58.5, boxY + 6, { align: "center" });
+  doc.text("SCRUM (ÁGIL) — METODOLOGÍA ELEGIDA", 58.5, boxY + 5.5, { align: "center" });
 
   const sprints = [
-    { t: "Sprint 1 (HU-01..02)", d: "Catálogo + Filtros + SKU", y: boxY + 10, bg: C_PRIMARY },
-    { t: "Sprint 2 (HU-03..06)", d: "Auth JWT + VIP + Pagos ACID", y: boxY + 23, bg: C_ACCENT },
-    { t: "Sprint 3 (HU-07..09)", d: "Perfil + Admin CRUD + /ingenieria", y: boxY + 36, bg: C_GREEN },
+    { t: "Sprint 1 (HU-01..02)", d: "Catálogo + Filtros + SKU", y: boxY + 8.5, bg: C_PRIMARY },
+    { t: "Sprint 2 (HU-03..06)", d: "Auth JWT + VIP + Pagos ACID", y: boxY + 19.5, bg: C_ACCENT },
+    { t: "Sprint 3 (HU-07..09)", d: "Perfil + Admin + /ingenieria + PDF", y: boxY + 30.5, bg: C_GREEN },
+    { t: "Sprint 4 (HU-10..11)", d: "BCV Diario + Conciliación + Stock", y: boxY + 41.5, bg: [180, 83, 9] as [number, number, number] },
   ];
   for (const sp of sprints) {
     doc.setFillColor(...sp.bg);
-    doc.roundedRect(20, sp.y, 77, 10.5, 2, 2, "F");
+    doc.roundedRect(20, sp.y, 77, 9.2, 2, 2, "F");
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(7.6);
+    doc.setFontSize(7.4);
     doc.setTextColor(...C_LIME);
-    doc.text(sp.t, 58.5, sp.y + 4.2, { align: "center" });
+    doc.text(sp.t, 58.5, sp.y + 3.7, { align: "center" });
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.0);
+    doc.setFontSize(6.8);
     doc.setTextColor(255, 255, 255);
-    doc.text(sp.d, 58.5, sp.y + 8.3, { align: "center" });
+    doc.text(sp.d, 58.5, sp.y + 7.4, { align: "center" });
   }
   doc.setFont("helvetica", "bold");
   doc.setFontSize(6.8);
   doc.setTextColor(20, 83, 45);
-  doc.text("Incremento probado en cada Sprint -> Vercel + Neon", 58.5, boxY + 53, {
+  doc.text("Incremento probado en cada Sprint -> Vercel + Neon", 58.5, boxY + 54.5, {
     align: "center",
   });
 
@@ -183,7 +184,7 @@ function drawScrumVsWaterfallDiagram(doc: jsPDF, startY: number): number {
   doc.setFontSize(7.4);
   doc.setTextColor(...C_MUTED);
   doc.text(
-    "Figura 1. Ejecución iterativa Scrum en 3 Sprints frente al modelo tradicional secuencial Cascada.",
+    "Figura 1. Ejecución iterativa Scrum en 4 Sprints frente al modelo tradicional secuencial Cascada.",
     105,
     boxY + boxH + 5,
     { align: "center" }
@@ -228,10 +229,10 @@ function drawArchitectureDiagram(doc: jsPDF, startY: number): number {
       sub: "Next.js Route Handlers /api/*",
       lines: [
         "• Auth scrypt + JWT HttpOnly",
-        "• Fusión carrito invitado",
+        "• Fusión carrito + BCV Diario",
         "• Precios (-15% VIP + Cupones)",
-        "• Luhn, Bs. VES, Transf., USDT",
-        "• RBAC Admin y PDF Dinámico",
+        "• Tarjeta Luhn vs Revisión Admin",
+        "• Reversión Stock y PDF Dinámico",
       ],
     },
     {
@@ -359,7 +360,7 @@ export function buildOfficialReportPdf(meta: PdfLiveMetadata): Uint8Array {
       ["Evaluación", "Segunda Actividad del Segundo Corte II — Ponderación 20% (20 Puntos)"],
       ["Docente Facilitadora", "Ing. Noris Yoraima Mora Colmenares, MSc."],
       ["Estudiante / Product Owner", "Roger García (C.I. V-31.312.400 · @rgamercm)"],
-      ["Metodología Seleccionada", "Scrum (Enfoque Ágil — 3 Sprints Incrementales) vs. Waterfall (Cascada)"],
+      ["Metodología Seleccionada", "Scrum (Enfoque Ágil — 4 Sprints Incrementales) vs. Waterfall (Cascada)"],
       ["App Web en Producción", "https://kinetix-activewear.vercel.app"],
       ["Apartado Ingeniería & PDF", "https://kinetix-activewear.vercel.app/ingenieria"],
       ["Repositorio GitHub", "https://github.com/rgamercm/kinetix-activewear"],
@@ -491,7 +492,7 @@ export function buildOfficialReportPdf(meta: PdfLiveMetadata): Uint8Array {
     },
     head: [["Criterio", "Scrum (Ágil) — Seleccionada", "Waterfall (Cascada) — Contrastada"]],
     body: [
-      ["Flujo y entregas", "Iterativo en 3 Sprints con incrementos funcionales verificados.", "Lineal por fases rígidas; software utilizable solo al cierre final."],
+      ["Flujo y entregas", "Iterativo en 4 Sprints con incrementos funcionales verificados.", "Lineal por fases rígidas; software utilizable solo al cierre final."],
       ["Gestión de cambios", "Product Backlog flexible (ajustes UX, cupones, SKU y pasarela).", "Requisitos congelados; cambiar tarde cuesta 10x–100x más (Berzal)."],
       ["Mitigación de riesgo", "Temprana: valida PostgreSQL y pagos desde los primeros Sprints.", "Tardía: los riesgos de integración aparecen al final en Testing."],
       ["Cuándo usar cada una", "E-commerce, apps web/móviles, SaaS y UX evolutiva.", "Software embebido crítico, obra pública o sistemas con alcance 100% fijo."],
@@ -548,7 +549,7 @@ export function buildOfficialReportPdf(meta: PdfLiveMetadata): Uint8Array {
     y = addParagraph(doc, y, `• ${step.phase}: ${step.summary}`, 7.8);
   }
 
-  y = addSubHeader(doc, y, "3.2 Product Backlog y Sprints Ejecutados (HU-01 a HU-09)");
+  y = addSubHeader(doc, y, "3.2 Product Backlog y Sprints Ejecutados (HU-01 a HU-11)");
   const backlogRows = SCRUM_SPRINT_BACKLOG.flatMap((sp) =>
     sp.items.map((hu) => [
       cleanPdfText(sp.sprint),
@@ -643,7 +644,7 @@ export function buildOfficialReportPdf(meta: PdfLiveMetadata): Uint8Array {
     doc,
     y,
     cleanPdfText(
-      `• Verificación Estática y QA: TypeScript (0 errores), ESLint (0 errores), npm test (6/6), build Next.js 16 y suite HTTP/BD de 12 bloques E2E aprobada.\n` +
+      `• Verificación Estática y QA: TypeScript (0 errores), ESLint (0 errores), npm test (7/7), build Next.js 16 y suite HTTP/BD de 12 bloques E2E aprobada.\n` +
         `• Verificación en Producción (${meta.engineName}): ${meta.productos} productos activos, ${meta.variantes} variantes SKU, ${meta.categorias} categorías y ${formatOrderCount(meta.pedidos)} registrados en la nube con 0 errores de consola y diseño responsivo (390px–1280px).\n` +
         `• Referencias: Berzal, F. El ciclo de vida de un sistema de información · Castellanos, L. (2012). Desarrollo de Sistemas de Información · Beck et al. Manifiesto Ágil · Documentación PostgreSQL 17 & Next.js 16.`
     ),

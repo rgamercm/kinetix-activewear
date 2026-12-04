@@ -8,6 +8,7 @@ import {
 } from "@/lib/auth";
 import {
   getActiveVipSubscription,
+  getPendingVipSubscription,
   mergeGuestCartIntoUser,
 } from "@/lib/domain";
 import { buildCookieOptions, jsonError } from "@/lib/api-helpers";
@@ -41,7 +42,10 @@ export async function POST(req: NextRequest) {
     const guestSid = await getCartSidFromCookies();
     await mergeGuestCartIntoUser(guestSid, user.id);
 
-    const vip = await getActiveVipSubscription(user.id);
+    const [vip, pendingVip] = await Promise.all([
+      getActiveVipSubscription(user.id),
+      getPendingVipSubscription(user.id),
+    ]);
     const token = signSessionToken({
       userId: user.id,
       email: user.email,
@@ -58,6 +62,7 @@ export async function POST(req: NextRequest) {
         telefono: user.telefono,
         rol: user.rol,
         vip,
+        pendingVip,
       },
     });
     res.cookies.set(

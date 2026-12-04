@@ -201,12 +201,12 @@ export default function IngenieriaPage() {
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Marco de trabajo iterativo e incremental dentro del paradigma
                 Ágil. Divide el desarrollo de Kinetix Activewear en{" "}
-                <strong>3 Sprints</strong> con entregas funcionales verificadas en
+                <strong>4 Sprints</strong> con entregas funcionales verificadas en
                 cada ciclo: <em>Plan → Design → Develop → Test → Deploy → Review</em>.
               </p>
               <div className="p-4 rounded-2xl bg-slate-950 text-white text-xs space-y-2">
                 <p className="font-bold text-[#C3F53C]">
-                  Ciclo Iterativo Aplicado (Sprints 1–3)
+                  Ciclo Iterativo Aplicado (Sprints 1–4)
                 </p>
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
                   {[
@@ -582,7 +582,7 @@ export default function IngenieriaPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {SCRUM_SPRINT_BACKLOG.map((sp) => (
               <div
                 key={sp.sprint}

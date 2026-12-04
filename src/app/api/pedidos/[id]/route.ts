@@ -119,29 +119,80 @@ export async function PATCH(
     }
 
     const body = await req.json();
-    const estado = String(body.estado ?? "");
+    const rawEstado = body.estado ? String(body.estado) : null;
     const estadoPago = body.estadoPago ? String(body.estadoPago) : null;
 
-    if (!VALID_STATES.includes(estado)) {
+    if (rawEstado && !VALID_STATES.includes(rawEstado)) {
       return jsonError("Estado de pedido inválido.");
+    }
+    if (
+      estadoPago &&
+      !["aprobado", "verificando", "rechazado"].includes(estadoPago)
+    ) {
+      return jsonError("Estado de pago inválido.");
     }
 
     await transaction(async (tx) => {
-      const updated = await tx.execute(
-        "UPDATE pedidos SET estado = $1 WHERE id = $2",
-        [estado, orderId]
+      const current = await tx.queryOne<{
+        id: number;
+        estado: string;
+        stock_devuelto: boolean;
+      }>(
+        "SELECT id, estado, stock_devuelto FROM pedidos WHERE id = $1 FOR UPDATE",
+        [orderId]
       );
-      if (updated.rowCount === 0) {
+      if (!current) {
         throw new Error("Pedido no encontrado.");
       }
-      if (
-        estadoPago &&
-        ["aprobado", "verificando", "rechazado"].includes(estadoPago)
-      ) {
+
+      let nextEstado = rawEstado ?? current.estado;
+      if (estadoPago === "rechazado") {
+        nextEstado = "cancelado";
+      } else if (estadoPago === "aprobado" && current.estado === "pendiente" && (!rawEstado || rawEstado === "pendiente")) {
+        nextEstado = "pagado";
+      }
+
+      if (current.stock_devuelto && nextEstado !== "cancelado") {
+        throw new Error(
+          "No se puede reactivar una orden cancelada cuyo stock ya fue devuelto al inventario."
+        );
+      }
+
+      let nextStockDevuelto = current.stock_devuelto;
+      if (nextEstado === "cancelado" && !current.stock_devuelto) {
+        const orderItems = await tx.query<{
+          variante_id: number | null;
+          cantidad: number;
+        }>(
+          "SELECT variante_id, cantidad FROM pedido_items WHERE pedido_id = $1",
+          [orderId]
+        );
+        for (const item of orderItems) {
+          if (item.variante_id) {
+            await tx.execute(
+              "UPDATE variantes_sku SET stock = stock + $1 WHERE id = $2",
+              [Number(item.cantidad), item.variante_id]
+            );
+          }
+        }
+        nextStockDevuelto = true;
+      }
+
+      await tx.execute(
+        "UPDATE pedidos SET estado = $1, stock_devuelto = $2 WHERE id = $3",
+        [nextEstado, nextStockDevuelto, orderId]
+      );
+
+      if (estadoPago) {
         await tx.execute("UPDATE pagos SET estado = $1 WHERE pedido_id = $2", [
           estadoPago,
           orderId,
         ]);
+      } else if (nextEstado === "cancelado") {
+        await tx.execute(
+          "UPDATE pagos SET estado = 'rechazado' WHERE pedido_id = $1 AND estado = 'verificando'",
+          [orderId]
+        );
       }
     });
 

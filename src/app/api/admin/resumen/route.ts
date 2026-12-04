@@ -11,6 +11,8 @@ export async function GET() {
       ingresos_totales_usd: string | number;
       total_pedidos: string | number;
       pedidos_pendientes: string | number;
+      pagos_verificando: string | number;
+      vips_pendientes: string | number;
       vips_activos: string | number;
       total_productos: string | number;
       total_usuarios: string | number;
@@ -19,6 +21,8 @@ export async function GET() {
         COALESCE((SELECT SUM(total_usd) FROM pedidos WHERE estado <> 'cancelado'), 0) AS ingresos_totales_usd,
         (SELECT COUNT(*)::int FROM pedidos) AS total_pedidos,
         (SELECT COUNT(*)::int FROM pedidos WHERE estado IN ('pendiente', 'pagado', 'preparando')) AS pedidos_pendientes,
+        (SELECT COUNT(*)::int FROM pagos WHERE estado = 'verificando') AS pagos_verificando,
+        (SELECT COUNT(*)::int FROM suscripciones_vip WHERE estado = 'pendiente') AS vips_pendientes,
         (SELECT COUNT(*)::int FROM suscripciones_vip WHERE estado = 'activa' AND fecha_fin > NOW()) AS vips_activos,
         (SELECT COUNT(*)::int FROM productos WHERE activo = TRUE) AS total_productos,
         (SELECT COUNT(*)::int FROM usuarios) AS total_usuarios
@@ -62,6 +66,8 @@ export async function GET() {
           ingresosTotalesUsd: Number(kpis.ingresos_totales_usd),
           totalPedidos: Number(kpis.total_pedidos),
           pedidosPendientes: Number(kpis.pedidos_pendientes),
+          pagosVerificando: Number(kpis.pagos_verificando),
+          vipsPendientes: Number(kpis.vips_pendientes),
           vipsActivos: Number(kpis.vips_activos),
           totalProductos: Number(kpis.total_productos),
           totalUsuarios: Number(kpis.total_usuarios),

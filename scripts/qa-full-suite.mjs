@@ -235,20 +235,65 @@ async function main() {
     assert.equal(cOk.totals.descuentoCuponUsd, 2.9);
   });
 
-  await check("QA-07", "RF-08: Suscripción Club Kinetix VIP activa (15% OFF + envío gratis) y cancelación", async () => {
-    const subRes = await req(userA, "/api/suscripcion", {
+  await check("QA-07", "RF-08/BCV: Tasa BCV en vivo + Suscripción Club VIP (Pago Móvil pendiente Admin vs Tarjeta instantánea)", async () => {
+    const bcvRes = await req(guest, "/api/tasa-bcv");
+    assert.equal(bcvRes.status, 200);
+    const bcvJson = await bcvRes.json();
+    assert.equal(bcvJson.ok, true);
+    assert.ok(Number(bcvJson.tasaVes) > 50);
+
+    // Pago Móvil VIP queda pendiente hasta aprobación del Administrador
+    const subPmRes = await req(userA, "/api/suscripcion", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         plan: "trimestral",
         pago: {
-          metodo: "cripto_usdt",
-          redCripto: "TRC20",
-          referencia: "TX998877665544",
+          metodo: "pago_movil",
+          banco: "Banesco (0134)",
+          telefonoPago: "04141112233",
+          referencia: "PMVIP771122",
         },
       }),
     });
-    assert.equal(subRes.status, 201);
+    assert.equal(subPmRes.status, 201);
+    const subPmJson = await subPmRes.json();
+    assert.equal(subPmJson.isInstant, false);
+    assert.equal(subPmJson.suscripcion.estado, "pendiente");
+
+    const cartStillNoVip = await (await req(userA, "/api/carrito")).json();
+    assert.equal(cartStillNoVip.isVipActive, false);
+    assert.equal(cartStillNoVip.totals.descuentoVipUsd, 0);
+
+    // Admin aprueba la solicitud pendiente
+    const loginAdminPre = await req(admin, "/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "admin@kinetix.fit",
+        password: "AdminKinetix2026!",
+      }),
+    });
+    assert.equal(loginAdminPre.status, 200);
+
+    const listVipRes = await req(admin, "/api/admin/suscripciones");
+    assert.equal(listVipRes.status, 200);
+    const listVipJson = await listVipRes.json();
+    assert.ok(
+      listVipJson.suscripciones.some(
+        (s) => s.id === subPmJson.suscripcion.id && s.estado === "pendiente"
+      )
+    );
+
+    const approveVipRes = await req(admin, "/api/admin/suscripciones", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        suscripcionId: subPmJson.suscripcion.id,
+        accion: "aprobar",
+      }),
+    });
+    assert.equal(approveVipRes.status, 200);
 
     const cartVip = await (await req(userA, "/api/carrito")).json();
     assert.equal(cartVip.isVipActive, true);
@@ -259,6 +304,30 @@ async function main() {
     const cancelRes = await req(userA, "/api/suscripcion", { method: "DELETE" });
     assert.equal(cancelRes.status, 200);
 
+    // Tarjeta válida activa VIP inmediatamente sin revisión Admin
+    const subCardRes = await req(userA, "/api/suscripcion", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        plan: "mensual",
+        pago: {
+          metodo: "tarjeta",
+          numeroTarjeta: "4532015112830366",
+          titular: "QA Atleta A",
+          expiracion: "12/29",
+          cvv: "842",
+        },
+      }),
+    });
+    assert.equal(subCardRes.status, 201);
+    const subCardJson = await subCardRes.json();
+    assert.equal(subCardJson.isInstant, true);
+    assert.equal(subCardJson.suscripcion.estado, "activa");
+
+    const cartCardVip = await (await req(userA, "/api/carrito")).json();
+    assert.equal(cartCardVip.isVipActive, true);
+
+    await req(userA, "/api/suscripcion", { method: "DELETE" });
     const cartNoVip = await (await req(userA, "/api/carrito")).json();
     assert.equal(cartNoVip.isVipActive, false);
     assert.equal(cartNoVip.totals.descuentoVipUsd, 0);
@@ -300,7 +369,7 @@ async function main() {
     assert.equal(pAfter.product.variantes.find((x) => x.id === v.id).stock, stockBefore);
   });
 
-  await check("QA-09", "RF-07/RNF-03: Checkout completo por los 4 métodos (Tarjeta, Pago Móvil Bs., Transferencia, USDT) y descuento exacto de stock", async () => {
+  await check("QA-09", "RF-07/RNF-03: Checkout multi-método (Tarjeta inmediata vs Pago Móvil/Transf/USDT en revisión) y reversión atómica de stock al rechazar", async () => {
     const methods = [
       {
         metodo: "tarjeta",
@@ -317,8 +386,8 @@ async function main() {
         banco: "Banesco",
         telefonoPago: "04141112233",
         referencia: "PM948271",
-        expectedOrderState: "pagado",
-        expectedPayState: "aprobado",
+        expectedOrderState: "pendiente",
+        expectedPayState: "verificando",
         expectedCurrency: "VES",
       },
       {
@@ -333,8 +402,8 @@ async function main() {
         metodo: "cripto_usdt",
         redCripto: "TRC20",
         referencia: "0x99a8b7c6d5e4f3a2",
-        expectedOrderState: "pagado",
-        expectedPayState: "aprobado",
+        expectedOrderState: "pendiente",
+        expectedPayState: "verificando",
         expectedCurrency: "USDT",
       },
     ];
@@ -361,6 +430,8 @@ async function main() {
 
     const variant = allProducts[2].variantes[0];
     let expectedStock = variant.stock;
+    let pagoMovilOrderId = null;
+    let transferOrderId = null;
 
     for (const m of methods) {
       const add = await req(userA, "/api/carrito", {
@@ -378,6 +449,8 @@ async function main() {
       assert.equal(ck.status, 201);
       const ckJson = await ck.json();
       createdOrderId = ckJson.pedidoId;
+      if (m.metodo === "pago_movil") pagoMovilOrderId = ckJson.pedidoId;
+      if (m.metodo === "transferencia") transferOrderId = ckJson.pedidoId;
       expectedStock -= 1;
 
       assert.equal(ckJson.estado, m.expectedOrderState);
@@ -391,6 +464,38 @@ async function main() {
     const pCheck = await (await req(guest, `/api/productos/${allProducts[2].slug}`)).json();
     assert.equal(
       pCheck.product.variantes.find((x) => x.id === variant.id).stock,
+      expectedStock
+    );
+
+    // Admin aprueba Pago Móvil -> pasa a pagado/aprobado sin tocar stock
+    const approvePm = await req(admin, `/api/pedidos/${pagoMovilOrderId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ estado: "pendiente", estadoPago: "aprobado" }),
+    });
+    assert.equal(approvePm.status, 200);
+    const pmDet = await (await req(admin, `/api/pedidos/${pagoMovilOrderId}`)).json();
+    assert.equal(pmDet.pedido.estado, "pagado");
+    assert.equal(pmDet.pago.estado, "aprobado");
+
+    // Admin rechaza Transferencia -> pasa a cancelado/rechazado y devuelve +1 de stock (idempotente)
+    const rejectTrf = await req(admin, `/api/pedidos/${transferOrderId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ estado: "cancelado", estadoPago: "rechazado" }),
+    });
+    assert.equal(rejectTrf.status, 200);
+    expectedStock += 1;
+
+    await req(admin, `/api/pedidos/${transferOrderId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ estado: "cancelado", estadoPago: "rechazado" }),
+    });
+
+    const pAfterReject = await (await req(guest, `/api/productos/${allProducts[2].slug}`)).json();
+    assert.equal(
+      pAfterReject.product.variantes.find((x) => x.id === variant.id).stock,
       expectedStock
     );
   });

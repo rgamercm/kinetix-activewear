@@ -42,7 +42,14 @@ export default function VipPage() {
       }
       await refreshAuth();
       await refreshCart();
-      notify("¡Membresía Club Kinetix VIP activada! Ya tienes 15% OFF.");
+      if (data.isInstant) {
+        notify("¡Membresía Club Kinetix VIP activada! Ya tienes 15% OFF.");
+      } else {
+        notify(
+          data.message ||
+            "Solicitud VIP en revisión. Administración validará tu pago pronto."
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -104,6 +111,34 @@ export default function VipPage() {
             <XCircle className="w-4 h-4" />
             Cancelar suscripción
           </button>
+        </div>
+      )}
+
+      {user?.pendingVip && (
+        <div className="p-6 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="font-black text-amber-950 flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-amber-600" />
+              Solicitud Club VIP en Revisión (Plan {user.pendingVip.plan})
+            </p>
+            <p className="text-xs text-amber-900">
+              Método:{" "}
+              <strong className="uppercase">{user.pendingVip.metodo_pago}</strong>{" "}
+              · Ref:{" "}
+              <strong className="font-mono">{user.pendingVip.referencia_pago}</strong>
+              {user.pendingVip.banco ? ` · ${user.pendingVip.banco}` : ""}
+              {user.pendingVip.moneda_local === "VES" && user.pendingVip.monto_local
+                ? ` · Bs. ${Number(user.pendingVip.monto_local).toLocaleString("es-VE", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}`
+                : ""}
+              . El Administrador aprobará tu membresía tras conciliar el comprobante.
+            </p>
+          </div>
+          <span className="px-3 py-1.5 rounded-full bg-amber-200/80 text-amber-950 text-xs font-extrabold uppercase shrink-0">
+            Pendiente Admin
+          </span>
         </div>
       )}
 
@@ -185,7 +220,10 @@ export default function VipPage() {
               Activar Plan {plan === "mensual" ? "Mensual" : "Trimestral"}
             </h2>
             <p className="text-xs text-slate-500">
-              Total a procesar: <strong>{formatPrice(planPrice)}</strong>
+              Total a procesar: <strong>{formatPrice(planPrice)}</strong> ·{" "}
+              <span className="text-slate-700 font-semibold">
+                Tarjeta activa VIP al instante; Pago Móvil, Transferencia y USDT pasan a revisión Admin.
+              </span>
             </p>
           </div>
           {!user && (

@@ -10,6 +10,9 @@ import {
   AlertTriangle,
   Plus,
   RefreshCw,
+  CheckCircle2,
+  XCircle,
+  Clock,
 } from "lucide-react";
 import { useStore } from "@/components/StoreContext";
 import type { ProductDTO } from "@/lib/domain";
@@ -20,6 +23,8 @@ interface AdminResumen {
     totalPedidos: number;
     pedidosPendientes: number;
     vipsActivos: number;
+    vipsPendientes?: number;
+    pagosVerificando?: number;
     totalProductos: number;
     totalUsuarios: number;
   } | null;
@@ -48,8 +53,41 @@ interface AdminOrder {
   estado: string;
   metodo_pago: string | null;
   referencia_pago: string | null;
+  banco_pago?: string | null;
+  moneda_local?: string | null;
+  monto_local?: number | null;
+  ultimos_4?: string | null;
   estado_pago: string | null;
+  comprobante_json?: {
+    tasaBcv?: number;
+    montoVes?: number;
+    telefonoPago?: string;
+    redCripto?: string;
+    banco?: string;
+  } | null;
   creado_en: string;
+}
+
+interface AdminVipSub {
+  id: number;
+  usuario_id: number;
+  cliente_nombre: string;
+  cliente_email: string;
+  plan: string;
+  precio_usd: number;
+  estado: string;
+  metodo_pago: string;
+  referencia_pago: string;
+  banco: string | null;
+  moneda_local: string;
+  monto_local: number | null;
+  tasa_bcv: number | null;
+  comprobante_json?: {
+    telefonoPago?: string;
+    redCripto?: string;
+  } | null;
+  fecha_inicio: string;
+  fecha_fin: string;
 }
 
 export default function AdminPage() {
@@ -57,6 +95,7 @@ export default function AdminPage() {
   const [tab, setTab] = useState<"resumen" | "ordenes" | "productos">("resumen");
   const [resumen, setResumen] = useState<AdminResumen | null>(null);
   const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [vipSubs, setVipSubs] = useState<AdminVipSub[]>([]);
   const [products, setProducts] = useState<ProductDTO[]>([]);
   const [categories, setCategories] = useState<Array<{ id: number; nombre: string }>>([]);
   const [loading, setLoading] = useState(false);
@@ -80,10 +119,11 @@ export default function AdminPage() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [rRes, oRes, pRes] = await Promise.all([
+      const [rRes, oRes, pRes, vRes] = await Promise.all([
         fetch("/api/admin/resumen", { cache: "no-store" }),
         fetch("/api/pedidos?scope=admin", { cache: "no-store" }),
         fetch("/api/productos?includeInactive=true", { cache: "no-store" }),
+        fetch("/api/admin/suscripciones", { cache: "no-store" }),
       ]);
       if (rRes.ok) setResumen(await rRes.json());
       if (oRes.ok) {
@@ -94,6 +134,10 @@ export default function AdminPage() {
         const pd = await pRes.json();
         setProducts(pd.productos ?? []);
         setCategories(pd.categorias ?? []);
+      }
+      if (vRes.ok) {
+        const vd = await vRes.json();
+        setVipSubs(vd.suscripciones ?? []);
       }
     } finally {
       setLoading(false);
@@ -107,8 +151,9 @@ export default function AdminPage() {
       fetch("/api/admin/resumen", { cache: "no-store" }),
       fetch("/api/pedidos?scope=admin", { cache: "no-store" }),
       fetch("/api/productos?includeInactive=true", { cache: "no-store" }),
+      fetch("/api/admin/suscripciones", { cache: "no-store" }),
     ])
-      .then(async ([rRes, oRes, pRes]) => {
+      .then(async ([rRes, oRes, pRes, vRes]) => {
         if (!active) return;
         if (rRes.ok) setResumen(await rRes.json());
         if (oRes.ok) {
@@ -119,6 +164,10 @@ export default function AdminPage() {
           const pd = await pRes.json();
           setProducts(pd.productos ?? []);
           setCategories(pd.categorias ?? []);
+        }
+        if (vRes.ok) {
+          const vd = await vRes.json();
+          setVipSubs(vd.suscripciones ?? []);
         }
       })
       .catch(() => {});
@@ -137,11 +186,42 @@ export default function AdminPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ estado, estadoPago }),
     });
+    const data = await res.json().catch(() => ({}));
     if (res.ok) {
-      notify("Orden actualizada en PostgreSQL.");
+      if (estadoPago === "rechazado" || estado === "cancelado") {
+        notify(
+          "Orden cancelada / pago rechazado. Stock reintegrado al inventario."
+        );
+      } else if (estadoPago === "aprobado") {
+        notify("Pago conciliado y orden aprobada.");
+      } else {
+        notify("Orden actualizada en PostgreSQL.");
+      }
       loadAll();
     } else {
-      notify("No se pudo actualizar la orden.", "err");
+      notify(data.error || "No se pudo actualizar la orden.", "err");
+    }
+  };
+
+  const handleReviewVip = async (
+    suscripcionId: number,
+    accion: "aprobar" | "rechazar"
+  ) => {
+    const res = await fetch("/api/admin/suscripciones", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ suscripcionId, accion }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      notify(
+        accion === "aprobar"
+          ? "Membresía Club VIP aprobada y activada."
+          : "Solicitud Club VIP rechazada."
+      );
+      loadAll();
+    } else {
+      notify(data.error || "No se pudo procesar la suscripción VIP.", "err");
     }
   };
 
@@ -244,6 +324,12 @@ export default function AdminPage() {
   }
 
   const kpis = resumen?.kpis;
+  const pendingOrderPayments = orders.filter(
+    (o) => o.estado_pago === "verificando" && o.estado !== "cancelado"
+  );
+  const pendingVipSubs = vipSubs.filter((v) => v.estado === "pendiente");
+  const pendingReviewCount =
+    pendingOrderPayments.length + pendingVipSubs.length;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
@@ -269,7 +355,13 @@ export default function AdminPage() {
             {(
               [
                 { id: "resumen", label: "Resumen" },
-                { id: "ordenes", label: "Órdenes" },
+                {
+                  id: "ordenes",
+                  label:
+                    pendingReviewCount > 0
+                      ? `Órdenes y Pagos (${pendingReviewCount})`
+                      : "Órdenes",
+                },
                 { id: "productos", label: "Productos" },
               ] as const
             ).map((t) => (
@@ -320,7 +412,12 @@ export default function AdminPage() {
               <Crown className="w-4 h-4 text-amber-500" />
             </div>
             <p className="text-2xl font-black text-slate-950 mt-2">
-              {kpis.vipsActivos}
+              {kpis.vipsActivos}{" "}
+              {(kpis.vipsPendientes ?? 0) > 0 && (
+                <span className="text-xs font-semibold text-amber-600">
+                  ({kpis.vipsPendientes} por revisar)
+                </span>
+              )}
             </p>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-slate-200">
@@ -337,7 +434,33 @@ export default function AdminPage() {
 
       {/* TAB: RESUMEN */}
       {tab === "resumen" && resumen && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="space-y-6">
+          {pendingReviewCount > 0 && (
+            <div className="p-5 rounded-3xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <Clock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                <div className="text-xs space-y-1">
+                  <p className="font-black text-amber-950 text-sm">
+                    Tienes {pendingReviewCount} operación(es) en espera de conciliación bancaria
+                  </p>
+                  <p className="text-amber-900">
+                    {pendingOrderPayments.length} pedido(s) y {pendingVipSubs.length} solicitud(es)
+                    Club VIP reportados por Pago Móvil / Transferencia / USDT requieren aprobación o
+                    rechazo administrativo.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTab("ordenes")}
+                className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shrink-0 cursor-pointer"
+              >
+                Abrir Bandeja de Conciliación →
+              </button>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
             <h2 className="text-base font-black text-slate-950">
               Ventas por Categoría
@@ -402,11 +525,198 @@ export default function AdminPage() {
             </div>
           </div>
         </div>
+        </div>
       )}
 
       {/* TAB: ORDENES */}
       {tab === "ordenes" && (
-        <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+        <div className="space-y-6">
+          {/* Bandeja de Conciliación */}
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-black text-slate-950 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-amber-600" />
+                  Bandeja de Conciliación (Pago Móvil · Transferencia · USDT)
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Verifica referencia y monto exacto antes de aprobar. Rechazar una orden anula el
+                  pedido y reintegra el stock automáticamente en PostgreSQL.
+                </p>
+              </div>
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-extrabold ${
+                  pendingReviewCount > 0
+                    ? "bg-amber-100 text-amber-900"
+                    : "bg-emerald-100 text-emerald-800"
+                }`}
+              >
+                {pendingReviewCount > 0
+                  ? `${pendingReviewCount} por verificar`
+                  : "Al día (0 pendientes)"}
+              </span>
+            </div>
+
+            {pendingReviewCount > 0 && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {pendingOrderPayments.map((o) => (
+                  <div
+                    key={`pay-${o.id}`}
+                    className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3 text-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="px-2 py-0.5 rounded bg-slate-900 text-[#C3F53C] font-mono text-[10px] font-bold">
+                          PEDIDO · {o.codigo_orden}
+                        </span>
+                        <p className="font-bold text-slate-950 mt-1">
+                          {o.cliente_nombre}{" "}
+                          <span className="font-normal text-slate-500">
+                            ({o.cliente_email})
+                          </span>
+                        </p>
+                      </div>
+                      <p className="text-sm font-black text-slate-950">
+                        {formatPrice(o.total_usd)}
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 bg-white p-3 rounded-xl border border-amber-100 text-[11px]">
+                      <p>
+                        Método:{" "}
+                        <strong className="uppercase">{o.metodo_pago}</strong>
+                      </p>
+                      <p>
+                        Ref.:{" "}
+                        <strong className="font-mono">{o.referencia_pago}</strong>
+                      </p>
+                      {o.banco_pago && (
+                        <p>
+                          Banco: <strong>{o.banco_pago}</strong>
+                        </p>
+                      )}
+                      {o.comprobante_json?.telefonoPago && (
+                        <p>
+                          Teléf.: <strong>{o.comprobante_json.telefonoPago}</strong>
+                        </p>
+                      )}
+                      {o.moneda_local === "VES" && o.monto_local && (
+                        <p className="col-span-2 text-emerald-700 font-bold">
+                          Monto reportado: Bs.{" "}
+                          {Number(o.monto_local).toLocaleString("es-VE", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}
+                          {o.comprobante_json?.tasaBcv
+                            ? ` (Tasa BCV: ${o.comprobante_json.tasaBcv} Bs/$)`
+                            : ""}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleUpdateOrder(
+                            o.id,
+                            o.estado === "pendiente" ? "pagado" : o.estado,
+                            "aprobado"
+                          )
+                        }
+                        className="flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Aprobar Pago
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleUpdateOrder(o.id, "cancelado", "rechazado")
+                        }
+                        className="flex-1 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <XCircle className="w-3.5 h-3.5" />
+                        Rechazar + Devolver Stock
+                      </button>
+                    </div>
+                  </div>
+                ))}
+
+                {pendingVipSubs.map((v) => (
+                  <div
+                    key={`vip-${v.id}`}
+                    className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3 text-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="px-2 py-0.5 rounded bg-indigo-900 text-[#C3F53C] font-mono text-[10px] font-bold">
+                          CLUB VIP · PLAN {v.plan.toUpperCase()}
+                        </span>
+                        <p className="font-bold text-slate-950 mt-1">
+                          {v.cliente_nombre}{" "}
+                          <span className="font-normal text-slate-500">
+                            ({v.cliente_email})
+                          </span>
+                        </p>
+                      </div>
+                      <p className="text-sm font-black text-slate-950">
+                        {formatPrice(v.precio_usd)}
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 bg-white p-3 rounded-xl border border-indigo-100 text-[11px]">
+                      <p>
+                        Método:{" "}
+                        <strong className="uppercase">{v.metodo_pago}</strong>
+                      </p>
+                      <p>
+                        Ref.:{" "}
+                        <strong className="font-mono">{v.referencia_pago}</strong>
+                      </p>
+                      {v.banco && (
+                        <p>
+                          Banco: <strong>{v.banco}</strong>
+                        </p>
+                      )}
+                      {v.comprobante_json?.telefonoPago && (
+                        <p>
+                          Teléf.: <strong>{v.comprobante_json.telefonoPago}</strong>
+                        </p>
+                      )}
+                      {v.moneda_local === "VES" && v.monto_local && (
+                        <p className="col-span-2 text-emerald-700 font-bold">
+                          Monto reportado: Bs.{" "}
+                          {Number(v.monto_local).toLocaleString("es-VE", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}
+                          {v.tasa_bcv ? ` (Tasa BCV: ${v.tasa_bcv} Bs/$)` : ""}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleReviewVip(v.id, "aprobar")}
+                        className="flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Aprobar Membresía VIP
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleReviewVip(v.id, "rechazar")}
+                        className="flex-1 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <XCircle className="w-3.5 h-3.5" />
+                        Rechazar Solicitud
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead className="bg-slate-50 text-slate-600 text-left">
@@ -435,9 +745,16 @@ export default function AdminPage() {
                     <td className="p-3.5">
                       <p className="uppercase font-bold">
                         {o.metodo_pago ?? "-"}
+                        {o.banco_pago ? ` · ${o.banco_pago}` : ""}
                       </p>
                       <p className="font-mono text-[10px] text-slate-500">
                         {o.referencia_pago ?? ""}
+                        {o.moneda_local === "VES" && o.monto_local
+                          ? ` · Bs. ${Number(o.monto_local).toLocaleString("es-VE", {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}`
+                          : ""}
                       </p>
                     </td>
                     <td className="p-3.5 font-extrabold text-slate-950">
@@ -495,6 +812,103 @@ export default function AdminPage() {
               </tbody>
             </table>
           </div>
+        </div>
+
+        {/* Historial de Suscripciones Club VIP */}
+        <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+          <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+            <h3 className="text-sm font-black text-slate-950 flex items-center gap-2">
+              <Crown className="w-4 h-4 text-amber-500" />
+              Historial y Auditoría de Suscripciones Club VIP
+            </h3>
+            <span className="text-xs text-slate-500">
+              {vipSubs.length} registro(s)
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead className="bg-slate-50 text-slate-600 text-left">
+                <tr>
+                  <th className="p-3.5 font-bold">Atleta</th>
+                  <th className="p-3.5 font-bold">Plan / Monto</th>
+                  <th className="p-3.5 font-bold">Método / Ref.</th>
+                  <th className="p-3.5 font-bold">Estado</th>
+                  <th className="p-3.5 font-bold">Vigencia</th>
+                  <th className="p-3.5 font-bold text-right">Conciliación</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {vipSubs.map((v) => (
+                  <tr key={v.id}>
+                    <td className="p-3.5">
+                      <p className="font-bold text-slate-900">{v.cliente_nombre}</p>
+                      <p className="text-slate-500">{v.cliente_email}</p>
+                    </td>
+                    <td className="p-3.5">
+                      <p className="font-bold uppercase">{v.plan}</p>
+                      <p className="text-slate-600">
+                        {formatPrice(v.precio_usd)}
+                        {v.moneda_local === "VES" && v.monto_local
+                          ? ` (Bs. ${Number(v.monto_local).toLocaleString("es-VE", {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })})`
+                          : ""}
+                      </p>
+                    </td>
+                    <td className="p-3.5">
+                      <p className="uppercase font-bold">
+                        {v.metodo_pago}
+                        {v.banco ? ` · ${v.banco}` : ""}
+                      </p>
+                      <p className="font-mono text-[10px] text-slate-500">
+                        {v.referencia_pago}
+                      </p>
+                    </td>
+                    <td className="p-3.5">
+                      <span
+                        className={`px-2 py-0.5 rounded-full font-bold uppercase text-[10px] ${
+                          v.estado === "activa"
+                            ? "bg-emerald-100 text-emerald-800"
+                            : v.estado === "pendiente"
+                              ? "bg-amber-100 text-amber-900"
+                              : "bg-rose-100 text-rose-800"
+                        }`}
+                      >
+                        {v.estado}
+                      </span>
+                    </td>
+                    <td className="p-3.5 text-slate-600">
+                      {new Date(v.fecha_fin).toLocaleDateString("es-VE")}
+                    </td>
+                    <td className="p-3.5 text-right">
+                      {v.estado === "pendiente" ? (
+                        <div className="inline-flex gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleReviewVip(v.id, "aprobar")}
+                            className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer"
+                          >
+                            Aprobar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleReviewVip(v.id, "rechazar")}
+                            className="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold cursor-pointer"
+                          >
+                            Rechazar
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-slate-400">—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
         </div>
       )}
 

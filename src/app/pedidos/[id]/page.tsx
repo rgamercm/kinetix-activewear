@@ -50,6 +50,11 @@ interface OrderDetailData {
     banco: string | null;
     estado: string;
     pagado_en: string;
+    comprobante_json?: {
+      tasaBcv?: number;
+      montoVes?: number;
+      telefonoPago?: string;
+    } | null;
   } | null;
 }
 
@@ -147,6 +152,32 @@ export default function PedidoDetailPage() {
         </div>
 
         <div className="p-6 sm:p-8 space-y-8">
+          {pago?.estado === "verificando" && pedido.estado !== "cancelado" && (
+            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1">
+              <p className="font-black uppercase tracking-wide text-amber-800">
+                Pago en Verificación Administrativa
+              </p>
+              <p>
+                Tu comprobante (<strong className="uppercase">{pago.metodo}</strong> · Ref.{" "}
+                <strong className="font-mono">{pago.referencia}</strong>) se encuentra en revisión.
+                Cuando el Administrador lo concilie, tu orden avanzará automáticamente a{" "}
+                <strong>pagado</strong>.
+              </p>
+            </div>
+          )}
+
+          {(pedido.estado === "cancelado" || pago?.estado === "rechazado") && (
+            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-950 space-y-1">
+              <p className="font-black uppercase tracking-wide text-rose-800">
+                Orden Cancelada / Pago Rechazado
+              </p>
+              <p>
+                Esta compra fue cancelada o su referencia de pago fue rechazada. Las unidades
+                reservadas fueron reintegradas automáticamente al inventario.
+              </p>
+            </div>
+          )}
+
           {/* Timeline */}
           {pedido.estado !== "cancelado" && (
             <div>
@@ -212,6 +243,11 @@ export default function PedidoDetailPage() {
                   Referencia / Autorización:{" "}
                   <strong className="font-mono">{pago.referencia}</strong>
                 </p>
+                {pago.banco && (
+                  <p>
+                    Banco / Entidad: <strong>{pago.banco}</strong>
+                  </p>
+                )}
                 <p>
                   Monto liquidado:{" "}
                   <strong>
@@ -221,10 +257,24 @@ export default function PedidoDetailPage() {
                         })}`
                       : `$${pago.monto_usd.toFixed(2)} ${pago.moneda_local}`}
                   </strong>
+                  {pago.moneda_local === "VES" &&
+                    pago.comprobante_json?.tasaBcv && (
+                      <span className="text-slate-500 ml-1">
+                        (Tasa BCV: {pago.comprobante_json.tasaBcv} Bs/$)
+                      </span>
+                    )}
                 </p>
                 <p>
                   Estado pago:{" "}
-                  <span className="font-bold uppercase text-emerald-700">
+                  <span
+                    className={`font-bold uppercase ${
+                      pago.estado === "aprobado"
+                        ? "text-emerald-700"
+                        : pago.estado === "rechazado"
+                          ? "text-rose-700"
+                          : "text-amber-700"
+                    }`}
+                  >
                     {pago.estado}
                   </span>
                 </p>

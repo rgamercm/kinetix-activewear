@@ -146,7 +146,13 @@ function CheckoutContent() {
       }
       await refreshCart("");
       setCouponCode("");
-      notify(`¡Compra confirmada! Orden ${data.codigoOrden}`);
+      if (data.estado === "pendiente") {
+        notify(
+          `Pedido ${data.codigoOrden} registrado en revisión. Administración conciliará tu referencia.`
+        );
+      } else {
+        notify(`¡Compra confirmada! Orden ${data.codigoOrden}`);
+      }
       router.push(`/pedidos/${data.pedidoId}`);
     } finally {
       setSubmitting(false);

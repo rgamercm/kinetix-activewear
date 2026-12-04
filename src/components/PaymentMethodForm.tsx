@@ -3,7 +3,7 @@
 import React from "react";
 import { CreditCard, Smartphone, Building2, Coins, ShieldCheck } from "lucide-react";
 import type { PaymentInput, PaymentMethod } from "@/lib/payment-validation";
-import { DEFAULT_REF_RATE_VES } from "@/lib/pricing";
+import { useStore } from "./StoreContext";
 
 export function PaymentMethodForm({
   value,
@@ -14,6 +14,7 @@ export function PaymentMethodForm({
   onChange: (next: PaymentInput) => void;
   totalUsd: number;
 }) {
+  const { bcvRate, bcvInfo } = useStore();
   const methods: Array<{
     id: PaymentMethod;
     label: string;
@@ -23,30 +24,34 @@ export function PaymentMethodForm({
     {
       id: "tarjeta",
       label: "Tarjeta",
-      sub: "Crédito / Débito",
+      sub: "Aprobación instantánea",
       icon: <CreditCard className="w-4 h-4" />,
     },
     {
       id: "pago_movil",
       label: "Pago Móvil",
-      sub: "Confirmación inmediata",
+      sub: "Verificación Admin",
       icon: <Smartphone className="w-4 h-4" />,
     },
     {
       id: "transferencia",
       label: "Transferencia",
-      sub: "Banco Nacional / Intl.",
+      sub: "Verificación Admin",
       icon: <Building2 className="w-4 h-4" />,
     },
     {
       id: "cripto_usdt",
       label: "USDT",
-      sub: "Binance / TRC20",
+      sub: "Verificación Admin",
       icon: <Coins className="w-4 h-4" />,
     },
   ];
 
-  const montoBs = (totalUsd * DEFAULT_REF_RATE_VES).toLocaleString("es-VE", {
+  const montoBs = (totalUsd * bcvRate).toLocaleString("es-VE", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const formattedRate = bcvRate.toLocaleString("es-VE", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -184,7 +189,10 @@ export function PaymentMethodForm({
               <strong>0414-7001122</strong>
             </p>
             <p className="text-emerald-700 font-bold">
-              Monto exacto en Bs.: Bs. {montoBs} (Tasa ref. {DEFAULT_REF_RATE_VES} Bs/$)
+              Monto exacto en Bs.: Bs. {montoBs} (Tasa {bcvInfo.esEnVivo ? "BCV del día" : "ref."}: {formattedRate} Bs/$)
+            </p>
+            <p className="text-amber-700 font-semibold">
+              Nota: Al pagar con Pago Móvil, la orden o suscripción VIP queda en revisión hasta conciliación del Administrador.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -279,7 +287,7 @@ export function PaymentMethodForm({
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <div className="p-3 rounded-xl bg-white border border-slate-200 text-xs space-y-1">
             <p className="font-bold text-slate-900">
-              Pago instantáneo en USDT (${totalUsd.toFixed(2)} USDT)
+              Pago en USDT (${totalUsd.toFixed(2)} USDT) · Verificación Admin
             </p>
             <p className="font-mono text-slate-600 break-all">
               Wallet TRC20: TX9KinetixActivewearVaultDemo882190
