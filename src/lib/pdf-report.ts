@@ -1,6 +1,11 @@
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import {
+  PSM_LOGO_DATA_URI,
+  PSM_LOGO_HEIGHT,
+  PSM_LOGO_WIDTH,
+} from "./psm-logo";
+import {
   DATA_DICTIONARY_TABLES,
   FUNCTIONAL_REQUIREMENTS,
   HOW_IT_WAS_BUILT_STEPS,
@@ -89,15 +94,21 @@ function addSubHeader(doc: jsPDF, y: number, title: string): number {
   return startY + 5;
 }
 
-function addParagraph(doc: jsPDF, y: number, text: string, fontSize = 8.7): number {
+function addParagraph(
+  doc: jsPDF,
+  y: number,
+  text: string,
+  fontSize = 8.7,
+  gapAfter = 3.5
+): number {
   const lines = doc.splitTextToSize(cleanPdfText(text), 180) as string[];
-  const lineH = fontSize * 0.44;
+  const lineH = fontSize * 0.43;
   const startY = ensureSpace(doc, y, Math.min(40, lines.length * lineH + 4));
   doc.setFont("helvetica", "normal");
   doc.setFontSize(fontSize);
   doc.setTextColor(...C_TEXT);
-  doc.text(lines, 15, startY, { lineHeightFactor: 1.32 });
-  return startY + lines.length * lineH + 3.5;
+  doc.text(lines, 15, startY, { lineHeightFactor: 1.28 });
+  return startY + lines.length * lineH + gapAfter;
 }
 
 function drawScrumVsWaterfallDiagram(doc: jsPDF, startY: number): number {
@@ -304,66 +315,167 @@ export function buildOfficialReportPdf(meta: PdfLiveMetadata): Uint8Array {
   });
 
   const formattedDate = meta.generatedAtIso.replace("T", " ").slice(0, 19) + " UTC";
+  const logoAspect = PSM_LOGO_HEIGHT / PSM_LOGO_WIDTH;
+  const coverLogoW = 28;
+  const coverLogoH = coverLogoW * logoAspect;
 
-  // ===================== PÁGINA 1: PORTADA FORMAL =====================
+  // ===================== PÁGINA 1: PORTADA FORMAL IUPSM =====================
+  doc.addImage(
+    PSM_LOGO_DATA_URI,
+    "JPEG",
+    16,
+    14,
+    coverLogoW,
+    coverLogoH,
+    "psm-logo",
+    "FAST"
+  );
+
+  const hdrCenterX = 119.5;
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(10.5);
+  doc.setFontSize(9.2);
   doc.setTextColor(...C_PRIMARY);
-  doc.text("REPÚBLICA BOLIVARIANA DE VENEZUELA", 105, 26, { align: "center" });
-  doc.text('INSTITUTO UNIVERSITARIO POLITÉCNICO "SANTIAGO MARIÑO"', 105, 32, { align: "center" });
-  doc.text("EXTENSIÓN VALENCIA — ESCUELA DE INGENIERÍA DE SISTEMAS (47)", 105, 38, { align: "center" });
+  doc.text("REPÚBLICA BOLIVARIANA DE VENEZUELA", hdrCenterX, 17, { align: "center" });
+  doc.setFontSize(7.9);
+  doc.text("MINISTERIO DEL PODER POPULAR PARA LA EDUCACIÓN UNIVERSITARIA,", hdrCenterX, 21.2, { align: "center" });
+  doc.text("CIENCIA Y TECNOLOGÍA", hdrCenterX, 24.9, { align: "center" });
+  doc.setFontSize(9.6);
+  doc.text('INSTITUTO UNIVERSITARIO POLITÉCNICO "SANTIAGO MARIÑO"', hdrCenterX, 29.5, { align: "center" });
+  doc.setFontSize(8.5);
+  doc.setTextColor(...C_ACCENT);
+  doc.text("EXTENSIÓN VALENCIA — ESCUELA DE INGENIERÍA DE SISTEMAS (47)", hdrCenterX, 34, { align: "center" });
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
+  doc.setFontSize(8.0);
   doc.setTextColor(...C_MUTED);
-  doc.text("CÁTEDRA: SISTEMAS DE INFORMACIÓN (SECCIÓN 2026-2 C)", 105, 44, { align: "center" });
+  doc.text("CÁTEDRA: SISTEMAS DE INFORMACIÓN (SECCIÓN 2026-2 C)", hdrCenterX, 38.2, { align: "center" });
 
-  doc.setDrawColor(...C_PRIMARY);
-  doc.setLineWidth(0.9);
-  doc.line(15, 51, 195, 51);
+  doc.setDrawColor(...C_ACCENT);
+  doc.setLineWidth(0.8);
+  doc.line(15, 42.5, 195, 42.5);
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(16.5);
+  doc.setFontSize(14.5);
   doc.setTextColor(...C_PRIMARY);
   const titleLines = doc.splitTextToSize(
     "METODOLOGÍA SCRUM VS. WATERFALL APLICADA AL DESARROLLO DE UN SISTEMA E-COMMERCE FULL-STACK",
-    176
+    178
   ) as string[];
-  doc.text(titleLines, 105, 62, { align: "center", lineHeightFactor: 1.25 });
+  doc.text(titleLines, 105, 51, { align: "center", lineHeightFactor: 1.2 });
 
-  doc.setFontSize(10);
+  doc.setFontSize(9.6);
   doc.setTextColor(...C_ACCENT);
   const subLines = doc.splitTextToSize(
     'Caso Práctico en Producción: Plataforma "Kinetix Activewear" (Venta Directa D2C + Suscripción VIP Club Kinetix)',
     176
   ) as string[];
-  doc.text(subLines, 105, 79, { align: "center", lineHeightFactor: 1.25 });
+  doc.text(subLines, 105, 65, { align: "center", lineHeightFactor: 1.2 });
 
-  doc.setDrawColor(180, 83, 9);
-  doc.setLineWidth(0.5);
-  doc.line(15, 92, 195, 92);
+  // Bloque Hero Llamativo de Acceso Directo a Producción
+  const heroX = 15;
+  const heroY = 74;
+  const heroW = 180;
+  const heroH = 38;
+  doc.setFillColor(...C_PRIMARY);
+  doc.setDrawColor(...C_LIME);
+  doc.setLineWidth(1.0);
+  doc.roundedRect(heroX, heroY, heroW, heroH, 3, 3, "FD");
+
+  doc.setFillColor(...C_LIME);
+  doc.roundedRect(36, heroY + 3.2, 138, 6.0, 2, 2, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.5);
+  doc.setTextColor(...C_PRIMARY);
+  doc.text(
+    "ACCESO DIRECTO A LA APP EN PRODUCCIÓN — CLIC AQUÍ PARA ABRIR",
+    105,
+    heroY + 7.2,
+    { align: "center" }
+  );
+
+  doc.setFillColor(...C_ACCENT);
+  doc.setDrawColor(...C_LIME);
+  doc.setLineWidth(0.45);
+  doc.roundedRect(22, heroY + 11.2, 166, 11.5, 2, 2, "FD");
+
+  const mainAppUrl = "https://kinetix-activewear.vercel.app";
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13.5);
+  doc.setTextColor(...C_LIME);
+  doc.text(mainAppUrl, 105, heroY + 18.8, { align: "center" });
+  const mainUrlW = doc.getTextWidth(mainAppUrl);
+  doc.setDrawColor(...C_LIME);
+  doc.setLineWidth(0.4);
+  doc.line(105 - mainUrlW / 2, heroY + 19.9, 105 + mainUrlW / 2, heroY + 19.9);
+  doc.link(heroX, heroY, heroW, 24, { url: mainAppUrl });
+
+  // Sub-enlaces clicables dentro del Hero (Ingeniería + GitHub)
+  const leftBtnUrl = "https://kinetix-activewear.vercel.app/ingenieria";
+  const rightBtnUrl = "https://github.com/rgamercm/kinetix-activewear";
+
+  doc.setFillColor(20, 32, 56);
+  doc.setDrawColor(100, 116, 139);
+  doc.setLineWidth(0.35);
+  doc.roundedRect(22, heroY + 25.0, 81, 9.5, 1.8, 1.8, "FD");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(6.9);
+  doc.setTextColor(226, 232, 240);
+  doc.text("Apartado Ingeniería & PDF en Vivo:", 62.5, heroY + 28.6, { align: "center" });
+  doc.setTextColor(...C_LIME);
+  doc.text("kinetix-activewear.vercel.app/ingenieria", 62.5, heroY + 32.5, { align: "center" });
+  doc.link(22, heroY + 25.0, 81, 9.5, { url: leftBtnUrl });
+
+  doc.setFillColor(20, 32, 56);
+  doc.roundedRect(107, heroY + 25.0, 81, 9.5, 1.8, 1.8, "FD");
+  doc.setTextColor(226, 232, 240);
+  doc.text("Repositorio Código Fuente (GitHub):", 147.5, heroY + 28.6, { align: "center" });
+  doc.setTextColor(...C_LIME);
+  doc.text("github.com/rgamercm/kinetix-activewear", 147.5, heroY + 32.5, { align: "center" });
+  doc.link(107, heroY + 25.0, 81, 9.5, { url: rightBtnUrl });
+
+  const linkCells: Record<number, string> = {
+    4: "https://kinetix-activewear.vercel.app",
+    5: "https://kinetix-activewear.vercel.app/ingenieria",
+    6: "https://kinetix-activewear.vercel.app/api/ingenieria/pdf",
+    7: "https://github.com/rgamercm/kinetix-activewear",
+  };
 
   autoTable(doc, {
     ...COMMON_TABLE_OPTS,
-    startY: 98,
+    startY: 117,
     theme: "grid",
     styles: {
-      fontSize: 8.3,
-      cellPadding: 2.8,
+      fontSize: 7.9,
+      cellPadding: 2.2,
       textColor: C_TEXT,
       lineColor: [203, 213, 225],
       lineWidth: 0.25,
     },
     columnStyles: {
-      0: { cellWidth: 50, fontStyle: "bold", textColor: C_PRIMARY, fillColor: C_BG_ALT },
+      0: { cellWidth: 48, fontStyle: "bold", textColor: C_PRIMARY, fillColor: C_BG_ALT },
+    },
+    didParseCell(data) {
+      if (data.section === "body" && data.column.index === 1 && linkCells[data.row.index]) {
+        data.cell.styles.textColor = [15, 52, 96];
+        data.cell.styles.fontStyle = "bold";
+      }
+    },
+    didDrawCell(data) {
+      if (data.section === "body" && data.column.index === 1) {
+        const url = linkCells[data.row.index];
+        if (url) {
+          doc.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, { url });
+        }
+      }
     },
     body: [
       ["Evaluación", "Segunda Actividad del Segundo Corte II — Ponderación 20% (20 Puntos)"],
       ["Docente Facilitadora", "Ing. Noris Yoraima Mora Colmenares, MSc."],
       ["Estudiante / Product Owner", "Roger García (C.I. V-31.312.400 · @rgamercm)"],
       ["Metodología Seleccionada", "Scrum (Enfoque Ágil — 4 Sprints Incrementales) vs. Waterfall (Cascada)"],
-      ["App Web en Producción", "https://kinetix-activewear.vercel.app"],
-      ["Apartado Ingeniería & PDF", "https://kinetix-activewear.vercel.app/ingenieria"],
-      ["Repositorio GitHub", "https://github.com/rgamercm/kinetix-activewear"],
+      ["App Web en Producción", "https://kinetix-activewear.vercel.app  [CLIC AQUÍ]"],
+      ["Apartado Ingeniería", "https://kinetix-activewear.vercel.app/ingenieria  [CLIC AQUÍ]"],
+      ["Informe PDF en Vivo", "https://kinetix-activewear.vercel.app/api/ingenieria/pdf  [CLIC AQUÍ]"],
+      ["Repositorio GitHub", "https://github.com/rgamercm/kinetix-activewear  [CLIC AQUÍ]"],
       [
         "Estado BD en Vivo al Generar",
         cleanPdfText(
@@ -379,14 +491,14 @@ export function buildOfficialReportPdf(meta: PdfLiveMetadata): Uint8Array {
     ],
   });
 
-  const postMetaY = getLastTableFinalY(doc, 175) + 6;
+  const postMetaY = getLastTableFinalY(doc, 188) + 4;
   autoTable(doc, {
     ...COMMON_TABLE_OPTS,
     startY: postMetaY,
     theme: "grid",
     styles: {
-      fontSize: 8.1,
-      cellPadding: 3.5,
+      fontSize: 7.8,
+      cellPadding: 3.0,
       fillColor: [236, 253, 245],
       textColor: [6, 95, 70],
       lineColor: C_GREEN,
@@ -397,12 +509,17 @@ export function buildOfficialReportPdf(meta: PdfLiveMetadata): Uint8Array {
         cleanPdfText(
           "CREDENCIALES DEMO PARA EVALUACIÓN DOCENTE (TAMBIÉN CON 1 CLIC EN /auth):\n" +
             "• Cliente VIP: cliente@kinetix.fit | Clave: Kinetix2026! (15% OFF permanente + Envío Gratis)\n" +
-            "• Administrador: admin@kinetix.fit | Clave: AdminKinetix2026! (Acceso total a /admin KPIs y CRUD)\n" +
+            "• Administrador: admin@kinetix.fit | Clave: AdminKinetix2026! (Acceso total a /admin KPIs, Conciliación y CRUD)\n" +
             "• Cupones: KINETIX10 (-10%) · FIT20 (-20% mín. $80) · BIENVENIDO5 (-$5) | Tarjeta prueba: Botón en /checkout"
         ),
       ],
     ],
   });
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8.8);
+  doc.setTextColor(...C_PRIMARY);
+  doc.text("Valencia, Diciembre de 2026", 105, 260, { align: "center" });
 
   // ===================== PÁGINA 2: PROMPT Y PROPUESTA =====================
   doc.addPage();
@@ -524,13 +641,13 @@ export function buildOfficialReportPdf(meta: PdfLiveMetadata): Uint8Array {
 
   // ===================== PÁGINA 4: VIABILIDAD + CÓMO SE HIZO + BACKLOG =====================
   doc.addPage();
-  y = addSectionHeader(doc, 24, "3. ESTUDIO DE VIABILIDAD (6 DIMENSIONES) Y CÓMO SE HIZO TODO");
+  y = addSectionHeader(doc, 22, "3. ESTUDIO DE VIABILIDAD (6 DIMENSIONES) Y CÓMO SE HIZO TODO");
   autoTable(doc, {
     ...COMMON_TABLE_OPTS,
     startY: y,
     theme: "striped",
-    headStyles: { fillColor: C_GREEN, textColor: 255, fontSize: 7.7, fontStyle: "bold" },
-    styles: { fontSize: 7.4, cellPadding: 2.0, textColor: C_TEXT },
+    headStyles: { fillColor: C_GREEN, textColor: 255, fontSize: 7.4, fontStyle: "bold" },
+    styles: { fontSize: 7.1, cellPadding: 1.65, textColor: C_TEXT },
     columnStyles: {
       0: { cellWidth: 36, fontStyle: "bold", textColor: C_PRIMARY },
       1: { cellWidth: 23, fontStyle: "bold", textColor: C_GREEN },
@@ -542,14 +659,14 @@ export function buildOfficialReportPdf(meta: PdfLiveMetadata): Uint8Array {
       cleanPdfText(v.detail),
     ]),
   });
-  y = getLastTableFinalY(doc, y + 38) + 4.5;
+  y = getLastTableFinalY(doc, y + 36) + 3.5;
 
   y = addSubHeader(doc, y, "3.1 Bitácora Real de Construcción (Fases de Ingeniería)");
   for (const step of HOW_IT_WAS_BUILT_STEPS) {
-    y = addParagraph(doc, y, `• ${step.phase}: ${step.summary}`, 7.8);
+    y = addParagraph(doc, y, `• ${step.phase}: ${step.summary}`, 7.3, 1.9);
   }
 
-  y = addSubHeader(doc, y, "3.2 Product Backlog y Sprints Ejecutados (HU-01 a HU-11)");
+  y = addSubHeader(doc, y + 1, "3.2 Product Backlog y Sprints Ejecutados (HU-01 a HU-11)");
   const backlogRows = SCRUM_SPRINT_BACKLOG.flatMap((sp) =>
     sp.items.map((hu) => [
       cleanPdfText(sp.sprint),
@@ -563,13 +680,13 @@ export function buildOfficialReportPdf(meta: PdfLiveMetadata): Uint8Array {
     ...COMMON_TABLE_OPTS,
     startY: y,
     theme: "striped",
-    headStyles: { fillColor: C_PRIMARY, textColor: 255, fontSize: 7.5, fontStyle: "bold" },
-    styles: { fontSize: 7.2, cellPadding: 1.65, textColor: C_TEXT },
+    headStyles: { fillColor: C_PRIMARY, textColor: 255, fontSize: 7.2, fontStyle: "bold" },
+    styles: { fontSize: 6.9, cellPadding: 1.25, textColor: C_TEXT },
     columnStyles: {
       0: { cellWidth: 19, fontStyle: "bold" },
       1: { cellWidth: 16, fontStyle: "bold" },
-      2: { cellWidth: 110 },
-      3: { cellWidth: 15, halign: "center" },
+      2: { cellWidth: 112 },
+      3: { cellWidth: 14, halign: "center" },
     },
     head: [["Sprint", "ID", "Historia de Usuario", "Pts", "Estado"]],
     body: backlogRows,
@@ -653,27 +770,48 @@ export function buildOfficialReportPdf(meta: PdfLiveMetadata): Uint8Array {
 
   // Two-pass header/footer across pages 2..N
   const totalPages = doc.getNumberOfPages();
+  const miniLogoW = 10.5;
+  const miniLogoH = miniLogoW * logoAspect;
   for (let p = 2; p <= totalPages; p++) {
     doc.setPage(p);
+    doc.addImage(
+      PSM_LOGO_DATA_URI,
+      "JPEG",
+      15,
+      5.8,
+      miniLogoW,
+      miniLogoH,
+      "psm-logo",
+      "FAST"
+    );
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.4);
     doc.setTextColor(...C_ACCENT);
-    doc.text("IUPSM EXTENSIÓN VALENCIA — INGENIERÍA DE SISTEMAS (47)", 15, 12);
+    doc.text("IUPSM EXTENSIÓN VALENCIA — INGENIERÍA DE SISTEMAS (47)", 27.5, 11.2);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(...C_MUTED);
-    doc.text("Sistemas de Información (2026-2 C)", 195, 12, { align: "right" });
+    doc.text("Sistemas de Información (2026-2 C)", 195, 11.2, { align: "right" });
     doc.setDrawColor(203, 213, 225);
     doc.setLineWidth(0.35);
     doc.line(15, 14.5, 195, 14.5);
 
     doc.line(15, 266.5, 195, 266.5);
     doc.setFontSize(7.2);
+    doc.setTextColor(...C_MUTED);
     doc.text(
-      "Evaluación II Corte (20%) — Scrum vs. Waterfall · Kinetix Activewear | Roger García (V-31.312.400)",
+      "Evaluación II Corte — Scrum vs. Waterfall · App en vivo: ",
       15,
       271
     );
+    const prefixW = doc.getTextWidth(
+      "Evaluación II Corte — Scrum vs. Waterfall · App en vivo: "
+    );
     doc.setFont("helvetica", "bold");
+    doc.setTextColor(...C_ACCENT);
+    doc.text(mainAppUrl, 15 + prefixW, 271);
+    doc.link(15 + prefixW, 267.5, doc.getTextWidth(mainAppUrl), 5, {
+      url: mainAppUrl,
+    });
     doc.setTextColor(...C_PRIMARY);
     doc.text(`Página ${p} de ${totalPages}`, 195, 271, { align: "right" });
   }

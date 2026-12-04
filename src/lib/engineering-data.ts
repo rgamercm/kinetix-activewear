@@ -32,7 +32,7 @@ export const METHODOLOGY_DEEP_DIVE = {
       role: "Product Owner (PO)",
       owner: "Roger García (@rgamercm)",
       responsibility:
-        "Define la visión de Kinetix Activewear, prioriza el Product Backlog por valor de negocio (HU-01 a HU-09) y valida los Criterios de Aceptación.",
+        "Define la visión de Kinetix Activewear, prioriza el Product Backlog por valor de negocio (HU-01 a HU-11) y valida los Criterios de Aceptación.",
     },
     {
       role: "Scrum Master",
@@ -50,11 +50,11 @@ export const METHODOLOGY_DEEP_DIVE = {
   scrumCeremonies: [
     {
       name: "Product Backlog",
-      detail: "9 Historias de Usuario priorizadas (46 Story Points totales) trazadas a RF-01..RF-12.",
+      detail: "11 Historias de Usuario priorizadas (59 Story Points totales) trazadas a RF-01..RF-12.",
     },
     {
       name: "Sprint Planning",
-      detail: "División en 3 Sprints semanales incrementales con meta entregable y verificable.",
+      detail: "División en 4 Sprints incrementales con meta entregable y verificable.",
     },
     {
       name: "Sprint Review & DoD",
@@ -62,7 +62,7 @@ export const METHODOLOGY_DEEP_DIVE = {
     },
     {
       name: "Sprint Retrospective",
-      detail: "Endurecimiento post-Sprint 3 (bloqueo `pg_advisory_xact_lock`, cookies HTTPS y QA en producción).",
+      detail: "Endurecimiento continuo (bloqueo `pg_advisory_xact_lock`, tasa BCV en vivo, conciliación Admin y reversión atómica de stock).",
     },
   ],
 };
@@ -102,7 +102,7 @@ export const VIABILITIES = [
     title: "Viabilidad Temporal",
     status: "En Plazo",
     detail:
-      "Ejecución organizada en 3 Sprints incrementales dentro de la ventana oficial de la evaluación (19 nov – 04 dic 2026).",
+      "Ejecución organizada en 4 Sprints incrementales dentro de la ventana oficial de la evaluación (19 nov – 04 dic 2026).",
   },
 ];
 
